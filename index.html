@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>М'ясна та сирна лавка</title>
+<meta name="description" content="Ковбаси та м'ясні делікатеси. Оберіть товар і замовте онлайн.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;800;900&display=swap">
+<style>
+:root{--red:#7f1d1a;--hot:#b3261e;--ink:#241512;--mut:#6a524b;--line:#ead9d2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:16px/1.5 "Fira Sans",Arial,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #f0a63a;outline-offset:2px}
+.w{max-width:1160px;margin:auto;padding-inline:max(4vw,16px)}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.05;font-weight:900}
+header{background:var(--red);color:#fff;padding-block:26px}header h1{font-size:clamp(34px,7vw,52px)}header p{margin-top:8px}
+#cats{display:flex;gap:10px;padding-top:20px}#cats button{flex:1;max-width:240px;min-height:52px;border:2px solid var(--red);border-radius:12px;background:#fff;color:var(--red);font-weight:800;font-size:19px}#cats button[aria-pressed=true]{background:var(--red);color:#fff}#cats button[data-k=syr]{border-color:#ffcf33;background:#ffcf33;color:#3d2c00}#cats button[data-k=syr][aria-pressed=true]{border-color:#3d2c00}main:has(#cats [data-k=syr][aria-pressed=true]){background:#ffe27a}main{padding-bottom:28px;min-height:75vh}
+#none{padding-block:44px;text-align:center;font-size:19px}#g[hidden],#none[hidden],article[hidden]{display:none}
+#g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-block:22px}
+@media(max-width:900px){#g{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+article{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:#fbf4f1}
+article svg{display:block;width:100%}.t{padding:14px;display:flex;flex-direction:column;flex:1;gap:3px}
+h3{font-size:clamp(17px,2.6vw,22px);line-height:1.15;font-weight:800}.m{color:var(--mut);font-size:14px}
+.p{color:var(--hot);font-weight:900;font-size:clamp(22px,3.6vw,30px);line-height:1.15;margin-top:auto;padding-top:8px}.p small{font-size:15px;font-weight:600}
+.b{margin-top:10px;height:46px;display:grid}.b>button{border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:600}
+.s{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;text-align:center;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 2px var(--red);overflow:hidden}
+.s button{border:0;background:var(--red);color:#fff;height:46px;font-size:22px}.s b{white-space:nowrap}
+#o{background:#fbf4f1;padding-block:30px 40px;border-top:1px solid var(--line)}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+#o h2{font-size:32px;margin-bottom:12px}#l{list-style:none;margin:0;padding:0}#l li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+#l span:last-child{white-space:nowrap;font-weight:600}#sum{font-size:24px;font-weight:900;margin-top:12px}
+label{display:block;font-weight:600;margin-bottom:12px}input,textarea{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1.5px solid #b99c92;border-radius:10px;background:#fff;font-size:16px}
+.hp{position:absolute;left:-9999px}
+#send{width:100%;min-height:52px;border:0;border-radius:12px;font-weight:800;font-size:18px;background:var(--hot);color:#fff}#send:disabled{background:#a08a84;cursor:default}
+#msg{margin-top:12px;color:var(--mut)}#msg.ok{color:#1d6b34;font-weight:800;font-size:20px}#msg.bad{color:var(--hot);font-weight:600}
+#bar{position:sticky;bottom:0;background:var(--ink);color:#fff}#bar .w{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:10px}#bar a{background:#fff;color:var(--ink);font-weight:800;padding:12px 18px;border-radius:10px;text-decoration:none;white-space:nowrap}#bar[hidden]{display:none}
+.cart{float:right;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px;border:0;border-radius:12px;background:#fff;color:var(--red);font-weight:800}.cart svg{width:26px;height:26px}#hc{min-width:26px;padding:1px 7px;border-radius:13px;background:var(--hot);color:#fff;text-align:center}
+@media(max-width:560px){.cart span{display:none}header h1{font-size:clamp(28px,8.4vw,34px)}}
+#o{margin:0 0 0 auto;width:min(460px,100%);height:100dvh;max-width:none;max-height:none;border:0;padding:20px 0 40px;overflow:auto;color:var(--ink)}#o::backdrop{background:rgba(36,21,18,.55)}body:has(#o[open]){overflow:hidden}
+#o .two{grid-template-columns:minmax(0,1fr)}#x{position:absolute;right:8px;top:8px;width:48px;height:48px;border:0;background:none;font-size:34px;line-height:1}
+#l li{display:block;padding:14px 0}#l li>div{display:flex;justify-content:space-between;align-items:center;gap:12px}#l li>div+div{margin-top:8px}#l .s{width:170px}.del{border:0;background:none;color:var(--hot);text-decoration:underline;min-height:44px}
+#o.empty label,#o.empty #send,#o.empty #msg:not(.ok){display:none}#bar button{border:0;border-radius:10px;background:#fff;color:var(--ink);font-weight:800;padding:12px 18px}
+</style></head><body>
+<header><div class="w"><button type="button" class="cart" data-cart aria-label="Відкрити кошик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.6 12h11l2.4-8.5H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg><span>Кошик</span><b id="hc">0</b></button><h1>М'ясна та сирна лавка</h1><p>Оберіть товар і кількість. Залиште телефон, і ми зателефонуємо для підтвердження.</p></div></header>
+<main><nav class="w" id="cats" aria-label="Категорії"><button type="button" data-k="kovbasa">Ковбаса</button><button type="button" data-k="syr">Сир</button></nav><div class="w" id="g"></div><p class="w" id="none" hidden>Сир незабаром з'явиться. Про наявність запитайте в Telegram: <a href="https://t.me/bondard">@bondard</a></p>
+<dialog id="o" aria-label="Кошик"><button type="button" id="x" aria-label="Закрити кошик">×</button><div class="w two"><div><h2>Кошик</h2><ul id="l"></ul><p id="sum"></p><p class="m" id="note"></p></div>
+<div><label>Ім'я<input id="fn" autocomplete="name"></label><label>Телефон<input id="ft" type="tel" autocomplete="tel" inputmode="tel"></label><label>Адреса доставки або коментар<textarea id="fa" rows="2" autocomplete="street-address"></textarea></label>
+<label class="hp" aria-hidden="true">Сайт<input id="hp" tabindex="-1" autocomplete="off"></label>
+<button id="send" type="button">Замовити</button>
+<p id="msg" role="status">Ім'я, телефон та адреса потрібні лише для цього замовлення.</p></div></div>
+<div class="w"><p class="m" style="margin-top:22px">Ціни на 30.12.2026. Вага орієнтовна, точну суму скажемо після зважування. Малюнки умовні. Питання: <a href="https://t.me/bondard">@bondard</a></p></div></dialog></main>
+<div id="bar" hidden><div class="w"><b id="bt"></b><button type="button" data-cart>Відкрити кошик</button></div></div>
+<script>
+// Малюнки товарів
+let seed=4;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+const specks=(cx,cy,rx,ry,n,a,b,c)=>{let o='';for(let i=0;i<n;i++){const t=R()*6.283,k=Math.sqrt(R())*.88;o+=`<ellipse cx="${(cx+rx*k*Math.cos(t)).toFixed(1)}" cy="${(cy+ry*k*Math.sin(t)).toFixed(1)}" rx="${(a+R()*(b-a)).toFixed(1)}" ry="${((a+R()*(b-a))*.8).toFixed(1)}" fill="${c}"/>`}return o};
+const line=(d,c,w)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`,band=(d,c,w)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none"/>`,el=(x,y,a,b,c)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`;
+const sh='<ellipse cx="200" cy="258" rx="165" ry="16" fill="#000" opacity=".16"/>';
+const slab=(body,edge,l)=>`${sh}<path d="M58 134 Q70 92 122 90 L262 82 Q312 84 318 122 L322 196 Q318 234 276 236 L104 244 Q58 240 56 204z" fill="${edge}"/><path d="M76 142 Q86 108 128 107 L258 100 Q300 102 304 132 L306 192 Q302 220 270 221 L110 228 Q74 224 74 198z" fill="${body}"/>${l}`;
+const ART={
+stril:()=>sh+[92,134,176,218].map((y,i)=>{const x=i%2*14;return line(`M${52+x} ${y+4} Q200 ${y+34} ${338+x} ${y-6}`,'#5e1f12',38)+line(`M${52+x} ${y+2} Q200 ${y+31} ${338+x} ${y-8}`,'#9c3b1f',31)+line(`M${62+x} ${y-6} Q200 ${y+20} ${328+x} ${y-16}`,'#c5663c',6)}).join(''),
+salami:()=>sh+'<g transform="rotate(-9 200 170)"><rect x="42" y="112" width="250" height="112" rx="54" fill="#54170f"/><rect x="46" y="114" width="244" height="100" rx="50" fill="#84281b"/><rect x="74" y="126" width="180" height="11" rx="5" fill="#a8482f"/>'+el(276,168,38,56,'#54170f')+el(277,168,33,51,'#b8392f')+specks(277,168,31,48,46,2,4.6,'#f7ded0')+'</g>'+[[322,226],[262,240]].map(([x,y])=>el(x,y,50,26,'#54170f')+el(x,y-3,46,22,'#c2453a')+specks(x,y-3,44,20,34,1.8,4,'#f7ded0')).join(''),
+balyk:()=>slab('#dd8478','#6b2a15',line('M84 150 Q92 116 130 114 L250 107','#f8e6da',9)+[0,1,2,3,4].map(i=>line(`M${100+i*32} ${150+i%3*14} q22 ${10-i%2*18} 44 4`,'#efb0a3',4)).join(''))+[[296,226],[328,238]].map(([x,y])=>el(x,y,46,26,'#6b2a15')+el(x,y-3,42,22,'#e49286')+band(`M${x-36} ${y-8} q34 -22 70 0`,'#f8e6da',6)).join(''),
+bochok:()=>slab('#e29a8c','#7d3414',[['#f9ebdf',17],['#cf6156',19],['#f9ebdf',13],['#c4524a',16],['#f9ebdf',15]].map(([c,w],i)=>band(`M84 ${129+i*22} Q150 ${113+i*22} 200 ${125+i*22} T298 ${119+i*22}`,c,w)).join('')),
+shponder:()=>slab('#d08a68','#8a4312',[['#f4dfc4',20],['#b9604a',22],['#f4dfc4',12],['#a84f3c',22]].map(([c,w],i)=>band(`M84 ${134+i*25} Q150 ${146+i*25} 200 ${130+i*25} T298 ${128+i*25}`,c,w)).join(''))+'<path d="M60 130 Q74 90 122 88 L262 80 Q312 82 319 120 Q300 98 262 98 L128 105 Q86 108 60 142z" fill="#a9581a"/>'+Array.from({length:60},()=>{const t=R();return `<circle cx="${(90+t*205).toFixed(0)}" cy="${(100-t*11+R()*10-5).toFixed(0)}" r="${(1.8+R()*1.6).toFixed(1)}" fill="${['#3a1a0a','#d93b1f','#5c7a2e','#f0c060'][Math.floor(R()*4)]}"/>`}).join(''),
+pashtet:()=>sh+'<rect x="48" y="104" width="230" height="124" rx="36" fill="#b98a3c"/><rect x="48" y="104" width="230" height="112" rx="36" fill="#dcae58"/><rect x="100" y="104" width="112" height="112" fill="#f6ead0"/><text x="156" y="170" font-family="Fira Sans,Arial" font-weight="800" font-size="24" fill="#7a2016" text-anchor="middle">ПАШТЕТ</text><path d="M48 142 q-26 -10 -20 18 q-6 28 20 18z" fill="#b98a3c"/>'+el(276,162,32,56,'#b98a3c')+el(278,162,27,50,'#c89a83')+specks(278,162,25,47,22,1.2,2.4,'#9d6d59')
+};
+// Товари: ціна за per, kg — орієнтовна вага однієї штуки [від, до]
+const P=[
+{id:'stril',n:'Ковбаски Стрілецькі',d:'Напівкопчені',w:'Упаковка ≈ 0,8 кг',pr:223.68,per:'кг',kg:[.8,.8],u:'уп.',bg:'#f3dccb'},
+{id:'salami',n:'Салямі Альпійська',d:'Напівкопчена, вищий сорт',w:'Батон ≈ 0,4 кг',pr:365.96,per:'кг',kg:[.4,.4],u:'шт',bg:'#f6d3c9'},
+{id:'balyk',n:'Балик Троїцький',d:'Копчено-варений, вищий сорт',w:'Шматок ≈ 0,7–1,1 кг',pr:341.78,per:'кг',kg:[.7,1.1],u:'шт',bg:'#f4d9d3'},
+{id:'bochok',n:'Бочок порційний',d:'Копчено-варений, вищий сорт',w:'Порція ≈ 0,3 кг',pr:296.67,per:'кг',kg:[.3,.3],u:'шт',bg:'#f1dccd'},
+{id:'shponder',n:'Шпондер печений',d:'Вищий сорт',w:'Шматок ≈ 0,6–0,8 кг',pr:438.5,per:'кг',kg:[.6,.8],u:'шт',bg:'#efdcbb'},
+{id:'pashtet',n:'Паштет Duda',d:'Польща',w:'300 г',pr:64.48,per:'шт',kg:null,u:'шт',bg:'#e9e0c9'}];
+const HOOK='https://hooks.zapier.com/hooks/catch/30030889/I8UczW9Gtuo0q4Fa/';
+const $=i=>document.getElementById(i),K='smachna-kovbasa-1',F=['fn','ft','fa'];
+let c={};
+try{const s=JSON.parse(localStorage.getItem(K)||'{}');for(const p of P)if(Number.isInteger(s.c?.[p.id])&&s.c[p.id]>0)c[p.id]=Math.min(50,s.c[p.id]);F.forEach(f=>{$(f).value=s[f]||''})}catch{}
+const n2=x=>x.toFixed(2).replace('.',','),r=(a,b)=>Math.round(a)===Math.round(b)?`${Math.round(a)}`:`${Math.round(a)}–${Math.round(b)}`;
+$('g').innerHTML=P.map(p=>`<article data-k="${p.k||'kovbasa'}"><svg viewBox="0 30 400 250" aria-hidden="true"><rect y="30" width="400" height="250" fill="${p.bg}"/>${ART[p.id]()}</svg><div class="t"><h3>${p.n}</h3><p class="m">${p.d}</p><p class="m">${p.w}</p><p class="p">${n2(p.pr)} <small>грн/${p.per}</small></p><div class="b" id="b-${p.id}"></div></div></article>`).join('');
+function draw(foc){
+  let lo=0,hi=0,cnt=0;const it=P.filter(p=>c[p.id]);
+  P.forEach(p=>{$('b-'+p.id).innerHTML=c[p.id]?`<div class="s"><button data-d="-1" data-i="${p.id}" aria-label="Менше: ${p.n}">−</button><b>${c[p.id]} ${p.u}</b><button data-d="1" data-i="${p.id}" aria-label="Більше: ${p.n}">+</button></div>`:`<button data-d="1" data-i="${p.id}" aria-label="Замовити ${p.n}">Замовити</button>`});
+  $('l').innerHTML=it.map(p=>{const[a,b]=(p.kg||[1,1]).map(k=>p.pr*k*c[p.id]);lo+=a;hi+=b;cnt+=c[p.id];return`<li><div><b>${p.n}</b><span>${p.kg?'≈ '+r(a,b):n2(a)} грн</span></div><div><div class="s"><button data-d="-1" data-i="${p.id}" aria-label="Менше: ${p.n}">−</button><b>${c[p.id]} ${p.u}</b><button data-d="1" data-i="${p.id}" aria-label="Більше: ${p.n}">+</button></div><button class="del" data-x="${p.id}" aria-label="Прибрати ${p.n}">Прибрати</button></div></li>`}).join('')||'<li>Кошик порожній. Натисніть «Замовити» біля товару.</li>';
+  const ex=it.every(p=>!p.kg),t=it.length?(ex?`${n2(lo)} грн`:`≈ ${r(lo,hi)} грн`):'';
+  $('sum').textContent=t&&'Разом: '+t;$('note').textContent=t&&!ex?'Точна сума після зважування.':'';
+  $('bar').hidden=!cnt;$('hc').textContent=cnt;$('o').classList.toggle('empty',!cnt);$('bt').textContent=`${cnt} шт, ${t}`;
+  try{localStorage.setItem(K,JSON.stringify({c,fn:$('fn').value,ft:$('ft').value,fa:$('fa').value}))}catch{}
+  if(foc)(document.querySelector(`#b-${foc[0]} [data-d="${foc[1]}"]`)||document.querySelector(`#b-${foc[0]} button`)).focus();
+}
+$('g').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=b.dataset.i,q=(c[i]||0)+Number(b.dataset.d);if(q<1)delete c[i];else c[i]=Math.min(50,q);draw([i,b.dataset.d])});
+F.forEach(f=>$(f).addEventListener('input',()=>draw()));
+$('l').addEventListener('click',e=>{const d=e.target.closest('[data-d]'),x=e.target.closest('[data-x]');if(!d&&!x)return;const i=d?d.dataset.i:x.dataset.x,q=d?(c[i]||0)+Number(d.dataset.d):0;if(q<1)delete c[i];else c[i]=Math.min(50,q);draw();(d&&document.querySelector(`#l [data-i="${i}"][data-d="${d.dataset.d}"]`)||$('x')).focus()});
+document.querySelectorAll('[data-cart]').forEach(b=>b.addEventListener('click',()=>{if($('msg').className)say("Ім'я, телефон та адреса потрібні лише для цього замовлення.");$('o').showModal()}));
+$('x').addEventListener('click',()=>$('o').close());
+$('o').addEventListener('click',e=>{if(e.target===$('o')&&e.clientX<$('o').getBoundingClientRect().left)$('o').close()});
+const say=(t,k='')=>{$('msg').textContent=t;$('msg').className=k};
+$('send').addEventListener('click',async()=>{
+  const items=P.filter(p=>c[p.id]).map(p=>p.id+':'+c[p.id]).join(',');
+  if(!items)return say('Спочатку оберіть товар.','bad');
+  if($('ft').value.replace(/\D/g,'').length<9){say('Вкажіть номер телефону, щоб ми могли зателефонувати.','bad');return $('ft').focus()}
+  const no=String(Date.now()).slice(-6),b=$('send');b.disabled=true;b.textContent='Надсилаємо…';say('');
+  try{
+    const res=await fetch(HOOK,{method:'POST',body:new URLSearchParams({items,name:$('fn').value,phone:$('ft').value,address:$('fa').value,website:$('hp').value,order:no}),signal:AbortSignal.timeout(20000)});
+    if(!res.ok)throw 0;
+    c={};draw();say(`Замовлення № ${no} надіслано. Ми зателефонуємо для підтвердження.`,'ok');
+  }catch{say('Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз або напишіть у Telegram: @bondard.','bad')}
+  b.disabled=false;b.textContent='Замовити';
+});
+const cat=k=>{document.querySelectorAll('#cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));let n=0;document.querySelectorAll('#g article').forEach(a=>{a.hidden=a.dataset.k!==k;if(!a.hidden)n++});$('g').hidden=!n;$('none').hidden=n>0};
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cat(b.dataset.k)});
+cat('kovbasa');
+draw();
+</script></body></html>
