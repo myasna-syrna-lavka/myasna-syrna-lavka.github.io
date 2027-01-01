@@ -195,7 +195,7 @@ $('send').addEventListener('click',async()=>{
 const GK='ms-tg';let TG=null,lc='',lw=0,lt=0,lb=false;try{TG=JSON.parse(localStorage.getItem(GK)||'null')}catch{}if(!TG||!TG.t)TG=null;
 const pin=x=>String(parseInt(x.slice(0,8),16)%10000).padStart(4,'0');
 const newCode=()=>{lc=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');$('tgi').href='https://t.me/smachna_kovbasa_bot?start=l-'+lc};
-const tgui=()=>{$('tgt').textContent=TG?'✓ Ви увійшли через Telegram'+(TG.n?' як '+TG.n:'')+'. Підтвердження замовлення прийде в чат з ботом.':'Щоб замовити, увійдіть через Telegram. Бот надішле вам підтвердження замовлення та точну суму.';$('tgi').textContent='Увійти через Telegram';$('tgi').hidden=!!TG;$('tgo').hidden=!TG;$('tgc').hidden=true};
+const tgui=()=>{$('tgt').textContent=TG?'✓ Ви увійшли через Telegram'+(TG.n?' як '+TG.n:'')+'. Статус замовлення та точна сума для оплати прийдуть у чат з ботом.':'Щоб замовити, увійдіть через Telegram. Це потрібно для того, щоб ви отримали статус замовлення та точну суму для оплати.';$('tgi').textContent='Увійти через Telegram';$('tgi').hidden=!!TG;$('tgo').hidden=!TG;$('tgc').hidden=true};
 const setTG=v=>{TG=v;clearTimeout(lt);lw=0;try{v?localStorage.setItem(GK,JSON.stringify(v)):localStorage.removeItem(GK)}catch{}newCode();tgui();draw()};
 const poll=async()=>{clearTimeout(lt);if(!lw||lb||TG)return;if(Date.now()>lw){lw=0;newCode();$('tgc').textContent='Час входу минув. Натисніть «Увійти через Telegram» ще раз.';return}
   if(document.hidden)return;lb=true;let j={};try{j=await(await fetch(HOOK,{method:'POST',body:new URLSearchParams({login:lc}),signal:AbortSignal.timeout(15000)})).json()}catch{}lb=false;
