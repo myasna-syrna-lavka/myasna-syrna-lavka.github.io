@@ -224,10 +224,10 @@ const teams=w=>MD.s.map((n,t)=>{let sum=0,all=0,got=0;MD.b.forEach((b,i)=>{if(b[
 let zadd=0;const zkUi=add=>{zadd=add;const on=house>=0;$('zk').hidden=!on;if(!on)return;const T=teams(),me=MD.b[house][0],p=T.findIndex(t=>t.t===me),any=T[0].sum>0;
   $('zk').innerHTML='🚩 Гра «Захопи квартал»<small>'+(!any?'Захопіть перший будинок місяця!':!T[p].sum?'Ваша команда «'+T[p].n+'» ще без балів':'Ваша команда «'+T[p].n+'»: '+(p+1)+' місце з '+T.length)+'</small>';
   $('zkc').textContent=add?'🚩 Це замовлення принесе команді «'+T[p].n+'» близько '+pl(add,'бала','балів','балів')+(pts(house)?'.':' і захопить ваш будинок!'):''};
-const gameSet=()=>{const d=new Date(),l=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate();Karta.pts=pts;Karta.gameTop=MIS[d.getMonth()][0].toUpperCase()+MIS[d.getMonth()].slice(1)+' · '+(l?'до фіналу '+pl(l,'день','дні','днів'):'сьогодні фінал!');
-  Karta.gameHtml=(i,C)=>{const T=teams(),L=teams(1)[0],me=house<0?-1:MD.b[house][0],got=T.reduce((a,t)=>a+t.got,0),max=T[0].avg||1;
-    return '<h3>Захоплено '+got+' з '+MD.b.length+' будинків</h3>'+T.map((t,k)=>'<div class="tm'+(t.t===me?' me':'')+'"><span>'+(k||!t.sum?'':'👑 ')+t.n+'<small>'+t.got+' з '+t.all+' будинків</small></span><u><i style="width:'+(t.avg/max*100)+'%;background:'+C[t.t]+'"></i></u><b>'+f1(t.avg)+'</b></div>').join('')+
-    '<p><small>Бали в середньому на будинок вулиці. 10 грн виконаного замовлення = 1 бал.</small></p>'+(i>=0?'<p><b>'+hn(i)+(i===house?' (ваш)':'')+':</b> '+(pts(i)?pl(pts(i),'бал','бали','балів'):'ще не захоплений')+(i===house&&zadd?', кошик додасть +'+zadd:'')+'</p>':'')+(L.sum?'<p>🏆 Минулого місяця перемогла команда «'+L.n+'»</p>':'')+'<button type="button">'+(zadd?'Повернутися до покупок':'Допомогти команді')+'</button>'}};
+const gameSet=()=>{const d=new Date(),l=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate();Karta.pts=pts;Karta.gameTop=MIS[d.getMonth()]+', '+(l?'до фіналу '+pl(l,'день','дні','днів'):'сьогодні фінал!');
+  Karta.gameHtml=(i,C)=>{const T=teams(),L=teams(1)[0],en=Karta.enter,h=en?i:house,me=h<0?-1:MD.b[h][0],got=T.reduce((a,t)=>a+t.got,0),max=T[0].avg||1;
+    return '<h3>🚩 Захопи квартал</h3>'+(!BS?'<p>Завантажуємо результати…</p>':T.map((t,k)=>'<div class="tm'+(t.t===me?' me':'')+'"><span>'+(k||!t.sum?'':'👑 ')+t.n+'<small>'+t.got+' з '+t.all+' будинків</small></span><u><i style="width:'+(t.avg/max*100)+'%;background:'+C[t.t]+'"></i></u><b>'+f1(t.avg)+'</b></div>').join('')+
+    '<p><small>'+Karta.gameTop[0].toUpperCase()+Karta.gameTop.slice(1)+'. Захоплено '+got+' з '+MD.b.length+' будинків. Бали в середньому на будинок, 10 грн = 1 бал.</small></p>')+(en&&i<0?'<p><b>👆 Торкніться свого будинку на карті, щоб увійти</b></p>':'')+(i>=0?'<p><b>'+hn(i)+(i===h?' (ваш)':'')+':</b> '+(pts(i)?pl(pts(i),'бал','бали','балів'):'ще не захоплений')+(i===h&&zadd?', кошик додасть +'+zadd:'')+'</p>':'')+(L.sum?'<p>🏆 Минулого місяця перемогла команда «'+L.n+'»</p>':'')+(en?'<button type="button"'+(i<0?' disabled>Оберіть свій будинок':'>Увійти до магазину'):'<button type="button">🛒 До покупок')+'</button>'}};
 $('zk').addEventListener('click',()=>load3().then(()=>{gameSet();Karta.open(MD,house,setH,null,true)}).catch(()=>{}));
 const loadB=()=>fetch(HOOK).then(r=>r.json()).then(j=>{if(j.ok){BS=j;bshow()}}).catch(()=>{});
 const kset=()=>{Karta.bonus=i=>btext(i);Karta.pct=bpct;Karta.rating=()=>{if(!BS)return null;const rows=MD.b.map((_,i)=>({i,v:bsum(i)[0]})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v).map(r=>({i:r.i,t:gr(r.v)+' · '+bpct(r.i)+'%'}));return{rows,text:(rows.length?'Рейтинг будинків цього місяця. ':'Цього місяця ще немає виконаних замовлень. Ваш будинок може стати першим! ')+'Знижка мешканцям: '+BS.t.map(t=>t[1]+'% від '+gr(t[0])).join(', ')+'.'}}};
@@ -236,7 +236,7 @@ loadB();
 const saveA=()=>{try{localStorage.setItem(AK,JSON.stringify({h:house<0?'':hk(house),a:AF.map(f=>$(f).value)}))}catch{}};
 const hk=i=>MD.b[i][0]+'|'+MD.b[i][1]+'|'+MD.b[i][4][1],hn=i=>Karta.name(MD,i);
 const setH=i=>{house=i;$('hl').value=i<0?'':String(i);$('mb').classList.toggle('set',i>=0);$('mb').textContent=i<0?'🏘️ Обрати свій будинок на 3D-карті':'✓ '+hn(i)+' (змінити)';$('loc').textContent=i<0?'📍 Обрати свій будинок':'📍 '+hn(i)+' · змінити';if($('msg').className==='bad')say('');saveA();bshow()};
-let mdP=null;const loadM=()=>mdP||(mdP=(async()=>{const[m]=await Promise.all([fetch('map.json?5').then(r=>{if(!r.ok)throw 0;return r.json()}),js('karta.js?7')]);MD=m;kset();
+let mdP=null;const loadM=()=>mdP||(mdP=(async()=>{const[m]=await Promise.all([fetch('map.json?5').then(r=>{if(!r.ok)throw 0;return r.json()}),js('karta.js?8')]);MD=m;kset();
   m.s.forEach((t,k)=>{const g=document.createElement('optgroup');g.label=t;m.b.map((b,i)=>[b,i]).filter(([b])=>b[0]===k).sort((a,b)=>a[0][1].localeCompare(b[0][1],'uk',{numeric:true})).forEach(([b,i])=>g.append(new Option(hn(i),i)));$('hl').append(g)});
   try{const s=JSON.parse(localStorage.getItem(AK)||'{}');AF.forEach((f,i)=>{if(!$(f).value)$(f).value=s.a?.[i]||''});const i=m.b.findIndex((_,j)=>hk(j)===s.h);if(i>=0)setH(i)}catch{}})().catch(e=>{mdP=null;throw e}));
 document.querySelectorAll('[data-cart]').forEach(b=>b.addEventListener('click',()=>loadM().catch(()=>{})));
@@ -246,14 +246,16 @@ const load3=async()=>{await loadM();if(!window.THREE)await js('https://cdn.jsdel
 const gate=on=>{$('gate').hidden=!on;document.body.classList.toggle('gated',on)};
 const enter=i=>{if(i>=0)setH(i);gate(false);scrollTo(0,0)};
 const gList=t=>{$('gt').textContent=t;if(MD&&$('gl').options.length<2){$('gl').innerHTML=$('hl').innerHTML;$('gl').options[0].textContent='Оберіть будинок';$('gl').value=''}$('gl').parentElement.hidden=$('gi').hidden=!MD;$('gf').hidden=false};
-const gMap=()=>Karta.open(MD,house,enter,()=>setTimeout(gMap,0));
+const gMap=()=>{gameSet();Karta.open(MD,house,enter,()=>setTimeout(gMap,0),true)};
+// Титульна: карта кварталу з результатами. Якщо карта не завантажилася, одразу показуємо товари
+const title=async()=>{gate(true);$('gf').hidden=true;$('gt').textContent='Завантажуємо карту кварталу…';try{await Promise.race([load3(),new Promise((_,no)=>setTimeout(no,9000))]);if(house<0)return askHouse();gameSet();Karta.open(MD,house,setH,null,true)}catch{if(house<0)return askHouse()}gate(false)};
 const askHouse=async()=>{gate(true);$('gf').hidden=true;$('gt').textContent='Завантажуємо карту будинків…';
   try{await Promise.race([load3(),new Promise((_,no)=>setTimeout(no,20000))]);gMap()}catch{gList('3D-карта не відкрилася. '+(MD?'Оберіть свій будинок зі списку.':'Перевірте інтернет і спробуйте ще раз.'))}};
 $('gi').addEventListener('click',()=>{if($('gl').value===''){$('gt').textContent='Спочатку оберіть будинок зі списку.';return $('gl').focus()}enter(+$('gl').value)});
 $('gm').addEventListener('click',()=>askHouse());
 $('loc').addEventListener('click',()=>load3().then(()=>Karta.open(MD,house,setH)).catch(askHouse));
 {let a={};try{a=JSON.parse(localStorage.getItem(AK)||'{}')}catch{}
-if(a.h)loadM().then(()=>{if(house<0)askHouse()}).catch(askHouse);else askHouse()}
+if(a.h)title();else askHouse()}
 $('mb').addEventListener('click',async()=>{const b=$('mb'),t=b.textContent;b.disabled=true;b.textContent='Завантажуємо карту…';
   try{await load3();b.textContent=t;Karta.open(MD,house,setH)}
   catch{b.textContent=t;say('Карта не відкрилася. Оберіть будинок зі списку.','bad')}b.disabled=false});
