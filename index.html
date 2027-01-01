@@ -66,12 +66,13 @@ main #cats button[data-k=kovbasa][aria-pressed=true]{background:linear-gradient(
 main #cats button[data-k=syr][aria-pressed=true]{background:linear-gradient(180deg,rgba(255,216,60,.8),rgba(255,184,0,.78));border-color:rgba(61,44,0,.5);box-shadow:0 3px 12px rgba(160,110,0,.3),inset 0 1px 0 rgba(255,255,255,.8)}
 body:not(.syr) main #cats button[data-k=syr]{background:rgba(255,200,20,.72);text-shadow:0 0 5px rgba(255,240,190,.9)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){main #cats{background:rgba(255,255,255,.88)}}@media(prefers-reduced-transparency:reduce){main #cats{background:#fff}}
+#bon{display:block;margin-top:8px;max-width:100%;padding:10px 14px;border:0;border-radius:12px;background:rgba(255,202,31,.95);color:#3d2c00;font-weight:700;font-size:15px;line-height:1.3;text-align:left}#bon[hidden]{display:none}#bonc{margin-top:8px;padding:10px 14px;border-radius:12px;background:#ffe38a;color:#3d2c00;font-weight:700;line-height:1.35}#bonc:empty{display:none}
 </style></head><body>
 <div id="gate" hidden><div><h2>М'ясна та сирна лавка</h2><p id="gt">Завантажуємо карту будинків…</p><div id="gf" hidden><label>Будинок<select id="gl"></select></label><button type="button" id="gi">Увійти</button><button type="button" id="gm">Спробувати 3D-карту ще раз</button></div></div></div>
-<header><div class="w"><button type="button" class="cart" data-cart aria-label="Відкрити кошик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.6 12h11l2.4-8.5H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg><span>Кошик</span><b id="hc">0</b></button><h1>М'ясна та сирна лавка</h1><p id="hs">Оберіть товар і кількість. Залиште телефон, і ми зателефонуємо для підтвердження.</p><p class="dl">🚚 Доставка при замовленні від 1000 грн</p><button type="button" id="loc">📍 Обрати свій будинок</button></div></header>
+<header><div class="w"><button type="button" class="cart" data-cart aria-label="Відкрити кошик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.6 12h11l2.4-8.5H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg><span>Кошик</span><b id="hc">0</b></button><h1>М'ясна та сирна лавка</h1><p id="hs">Оберіть товар і кількість. Залиште телефон, і ми зателефонуємо для підтвердження.</p><p class="dl">🚚 Доставка при замовленні від 1000 грн</p><button type="button" id="loc">📍 Обрати свій будинок</button><button type="button" id="bon" hidden></button></div></header>
 <main><nav class="w" id="cats" aria-label="Категорії"><button type="button" data-k="kovbasa">Ковбаса</button><button type="button" data-k="syr">Сир</button></nav><div class="w" id="g"></div><p class="w" id="none" hidden>Сир незабаром з'явиться. Про наявність запитайте в Telegram: <a href="https://t.me/bondard">@bondard</a></p>
 <p class="w" id="foot">Фото ілюстративні, вигляд товару може відрізнятися. Фото: Unsplash; плавлений сир: Hyeon-Jeong Suk, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Processed_cheese_1.jpg">Wikimedia Commons</a>, кадровано.</p>
-<dialog id="o" aria-label="Кошик"><button type="button" id="x" aria-label="Закрити кошик">×</button><div class="w two"><div><h2>Кошик</h2><ul id="l"></ul><p id="sum"></p><p class="m" id="note"></p></div>
+<dialog id="o" aria-label="Кошик"><button type="button" id="x" aria-label="Закрити кошик">×</button><div class="w two"><div><h2>Кошик</h2><ul id="l"></ul><p id="sum"></p><p class="m" id="note"></p><p id="bonc"></p></div>
 <div><label>Ім'я<input id="fn" autocomplete="name"></label><label>Телефон<input id="ft" type="tel" autocomplete="tel" inputmode="tel"></label><div id="adr"><b>Будинок</b><button type="button" id="mb">🏘️ Обрати свій будинок на 3D-карті</button><select id="hl" aria-label="Будинок зі списку"><option value="" disabled>або оберіть зі списку</option></select><div class="tri"><label>Під'їзд<input id="a1" inputmode="numeric" maxlength="6"></label><label>Поверх<input id="a2" inputmode="numeric" maxlength="6"></label><label>Квартира<input id="a3" maxlength="8"></label></div></div><label>Коментар до замовлення<textarea id="fa" rows="2"></textarea></label>
 <label class="hp" aria-hidden="true">Сайт<input id="hp" tabindex="-1" autocomplete="off"></label>
 <p id="min"></p><button id="send" type="button">Замовити</button>
@@ -120,6 +121,7 @@ function draw(foc){
   $('l').innerHTML=it.map(p=>{const[a,b]=(p.kg||[1,1]).map(k=>p.pr*k*c[p.id]);lo+=a;hi+=b;cnt+=c[p.id];return`<li><div><b>${p.n}</b><span>${p.kg?vd(a,b):n2(a)+' грн'}</span></div><div><div class="s"><button data-d="-1" data-i="${p.id}" aria-label="Менше: ${p.n}">−</button><b>${c[p.id]} ${p.u}</b><button data-d="1" data-i="${p.id}" aria-label="Більше: ${p.n}">+</button></div><button class="del" data-x="${p.id}" aria-label="Прибрати ${p.n}">Прибрати</button></div></li>`}).join('')||'<li>Кошик порожній. Натисніть «Замовити» біля товару.</li>';
   const ex=it.every(p=>!p.kg),t=it.length?(ex?`${n2(lo)} грн`:vd(lo,hi)):'';
   $('sum').textContent=t&&'Разом: '+t;$('note').textContent=t&&!ex?'Точна сума після зважування.':'';
+  {const b=cnt?bpct(house):0;$('bonc').textContent=b?`🏆 Знижка вашого будинку ${b}%. До сплати ${ex?n2(lo*(1-b/100))+' грн':vd(lo*(1-b/100),hi*(1-b/100))}`:''}
   $('bar').hidden=!cnt;$('hc').textContent=cnt;$('o').classList.toggle('empty',!cnt);$('bt').textContent=`${cnt} шт: ${t}`;
   const left=Math.ceil(MIN-lo),ok=cnt>0&&left<=0;if(!busy){$('send').disabled=!ok;$('send').textContent=ok?'Замовити':`Ще ${left} грн до замовлення`}
   $('min').textContent=!cnt?'':ok?'✓ Доставка доступна':`Доставка від ${MIN} грн. Додайте товарів ще на ${left} грн.`;$('min').className=ok?'ok':'';$('bm').textContent=ok?'✓ Можна оформити':`Ще ${left} грн до доставки від ${MIN} грн`;
@@ -141,9 +143,9 @@ $('send').addEventListener('click',async()=>{
   if(house<0){say('Оберіть свій будинок на карті або зі списку.','bad');return $('mb').focus()}
   const no=String(Date.now()).slice(-6),b=$('send');busy=true;b.disabled=true;b.textContent='Надсилаємо…';say('');
   try{
-    const res=await fetch(HOOK,{method:'POST',body:new URLSearchParams({items,name:$('fn').value,phone:$('ft').value,address:adr(),website:$('hp').value,order:no}),signal:AbortSignal.timeout(20000)});
-    if(!res.ok||!(await res.json()).ok)throw 0;
-    c={};say(`Замовлення № ${no} надіслано. Ми зателефонуємо для підтвердження.`,'ok');
+    const res=await fetch(HOOK,{method:'POST',body:new URLSearchParams({items,name:$('fn').value,phone:$('ft').value,address:adr(),house:house<0?'':hn(house),website:$('hp').value,order:no}),signal:AbortSignal.timeout(20000)});
+    const jr=res.ok?await res.json():{};if(!jr.ok)throw 0;
+    c={};say(`Замовлення № ${no} надіслано. Ми зателефонуємо для підтвердження.${jr.disc?' Знижку будинку '+jr.disc+'% враховано.':''}`,'ok');
   }catch{say('Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз або напишіть у Telegram: @bondard.','bad')}
   busy=false;draw();
 });
@@ -151,10 +153,18 @@ const HS={kovbasa:"Ковбаси та м'ясні делікатеси",syr:'Т
 // Вибір будинку: список і 3D-карта (karta.js, map.json)
 let MD=null,house=-1;const AK='mk-adresa',AF=['a1','a2','a3'];
 const js=(src,i)=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;if(i){e.integrity=i;e.crossOrigin='anonymous'}e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
+// Знижка будинку: суми виконаних замовлень за місяць
+let BS=null;const gr=x=>Math.floor(x).toString().replace(/\B(?=(\d{3})+$)/g,' ')+' грн',bsum=i=>BS&&BS.h[hn(i)]||[0,0],bpct=i=>{if(!BS||i<0)return 0;const m=Math.max(...bsum(i));return BS.t.reduce((p,t)=>m>=t[0]?t[1]:p,0)};
+const btext=i=>{if(!BS||i<0)return'';const s=bsum(i),p=bpct(i),n=BS.t.find(t=>t[1]>p);return 'Знижка '+p+'% · цього місяця '+gr(s[0])+(n?' · до знижки '+n[1]+'% ще '+gr(Math.ceil(n[0]-s[0])):'')};
+const bshow=()=>{const t=btext(house);$('bon').hidden=!t;$('bon').textContent=t?'🏆 Ваш будинок. '+t:'';draw();if(window.Karta)Karta.refresh()};
+const loadB=()=>fetch(HOOK).then(r=>r.json()).then(j=>{if(j.ok){BS=j;bshow()}}).catch(()=>{});
+const kset=()=>{Karta.bonus=i=>btext(i);Karta.pct=bpct;Karta.rating=()=>{if(!BS)return null;const rows=MD.b.map((_,i)=>({i,v:bsum(i)[0]})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v).map(r=>({i:r.i,t:gr(r.v)+' · '+bpct(r.i)+'%'}));return{rows,text:(rows.length?'Рейтинг будинків цього місяця. ':'Цього місяця ще немає виконаних замовлень. Ваш будинок може стати першим! ')+'Знижка мешканцям: '+BS.t.map(t=>t[1]+'% від '+gr(t[0])).join(', ')+'.'}}};
+$('bon').addEventListener('click',()=>load3().then(()=>{Karta.open(MD,house,setH);Karta.top()}).catch(()=>{}));
+loadB();
 const saveA=()=>{try{localStorage.setItem(AK,JSON.stringify({h:house<0?'':hk(house),a:AF.map(f=>$(f).value)}))}catch{}};
 const hk=i=>MD.b[i][0]+'|'+MD.b[i][1]+'|'+MD.b[i][4][1],hn=i=>Karta.name(MD,i);
-const setH=i=>{house=i;$('hl').value=i<0?'':String(i);$('mb').classList.toggle('set',i>=0);$('mb').textContent=i<0?'🏘️ Обрати свій будинок на 3D-карті':'✓ '+hn(i)+' (змінити)';$('loc').textContent=i<0?'📍 Обрати свій будинок':'📍 '+hn(i)+' · змінити';if($('msg').className==='bad')say('');saveA()};
-let mdP=null;const loadM=()=>mdP||(mdP=(async()=>{const[m]=await Promise.all([fetch('map.json').then(r=>{if(!r.ok)throw 0;return r.json()}),js('karta.js?2')]);MD=m;
+const setH=i=>{house=i;$('hl').value=i<0?'':String(i);$('mb').classList.toggle('set',i>=0);$('mb').textContent=i<0?'🏘️ Обрати свій будинок на 3D-карті':'✓ '+hn(i)+' (змінити)';$('loc').textContent=i<0?'📍 Обрати свій будинок':'📍 '+hn(i)+' · змінити';if($('msg').className==='bad')say('');saveA();bshow()};
+let mdP=null;const loadM=()=>mdP||(mdP=(async()=>{const[m]=await Promise.all([fetch('map.json').then(r=>{if(!r.ok)throw 0;return r.json()}),js('karta.js?3')]);MD=m;kset();
   m.s.forEach((t,k)=>{const g=document.createElement('optgroup');g.label=t;m.b.map((b,i)=>[b,i]).filter(([b])=>b[0]===k).sort((a,b)=>a[0][1].localeCompare(b[0][1],'uk',{numeric:true})).forEach(([b,i])=>g.append(new Option(hn(i),i)));$('hl').append(g)});
   try{const s=JSON.parse(localStorage.getItem(AK)||'{}');AF.forEach((f,i)=>{if(!$(f).value)$(f).value=s.a?.[i]||''});const i=m.b.findIndex((_,j)=>hk(j)===s.h);if(i>=0)setH(i)}catch{}})().catch(e=>{mdP=null;throw e}));
 document.querySelectorAll('[data-cart]').forEach(b=>b.addEventListener('click',()=>loadM().catch(()=>{})));
