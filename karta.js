@@ -8,13 +8,14 @@ const css=`#mp{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;
 #mp .lg{position:absolute;left:10px;bottom:92px;pointer-events:none;display:grid;gap:4px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.9);font-size:13px;line-height:1.3}#mp .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 #mp .bt{position:absolute;left:0;right:0;bottom:0;padding:12px 14px max(12px,env(safe-area-inset-bottom));background:#fff;box-shadow:0 -3px 14px rgba(0,0,0,.18);display:flex;gap:12px;align-items:center;justify-content:space-between}
 #mp .bt b{font-size:18px;line-height:1.25}#mp .bt small{display:block;font-weight:400;font-size:13px;color:#6a524b}#mp .ok{min-height:50px;padding:0 20px;border:0;border-radius:12px;background:#b3261e;color:#fff;font-weight:800;font-size:17px;white-space:nowrap}#mp .ok:disabled{background:#ddd3cc;color:#4a3a33}
+#mp.gate .cl{display:none}#mp.gate .top{padding-right:14px}
 #mp .cr{position:absolute;right:8px;bottom:84px;font-size:11px;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:5px;color:#333}`;
 const ROOF=['#c8553d','#3f7cac','#5b8c5a'],SHORT=['бульв. Лесі Українки','вул. Б. Хмельницького','бульв. Т. Шевченка'];
-let d,S;
+let d,S,alt=null;
 const el=(h)=>{const t=document.createElement('template');t.innerHTML=h;return t.content.firstChild};
 function build(D){
   document.head.append(Object.assign(document.createElement('style'),{textContent:css}));
-  d=el(`<dialog id="mp" aria-label="Карта будинків"><div class="top">Оберіть свій будинок<small>Посуньте карту й торкніться будинку</small></div><button type="button" class="cl" aria-label="Закрити карту">×</button><div class="lg">${SHORT.map((s,i)=>`<span><i style="background:${ROOF[i]}"></i>${s}</span>`).join('')}</div><div class="zm"><button type="button" data-a="+" aria-label="Наблизити">+</button><button type="button" data-a="-" aria-label="Віддалити">−</button><button type="button" data-a="l" aria-label="Повернути ліворуч">⟲</button><button type="button" data-a="r" aria-label="Повернути праворуч">⟳</button></div><a class="cr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a><div class="bt"><b id="mpn">Будинок не обрано<small>Торкніться будинку на карті</small></b><button type="button" class="ok" disabled>Обрати</button></div></dialog>`);
+  d=el(`<dialog id="mp" aria-label="Карта будинків"><div class="top"></div><button type="button" class="cl" aria-label="Закрити карту">×</button><div class="lg">${SHORT.map((s,i)=>`<span><i style="background:${ROOF[i]}"></i>${s}</span>`).join('')}</div><div class="zm"><button type="button" data-a="+" aria-label="Наблизити">+</button><button type="button" data-a="-" aria-label="Віддалити">−</button><button type="button" data-a="l" aria-label="Повернути ліворуч">⟲</button><button type="button" data-a="r" aria-label="Повернути праворуч">⟳</button></div><a class="cr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a><div class="bt"><b id="mpn">Будинок не обрано<small>Торкніться будинку на карті</small></b><button type="button" class="ok" disabled>Обрати</button></div></dialog>`);
   document.body.append(d);
   const R=new THREE.WebGLRenderer({antialias:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,10,9000);
   R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
@@ -48,11 +49,11 @@ function build(D){
   const up=(e,t)=>{const o=P.get(e.pointerId);P.delete(e.pointerId);if(!o||!t||mv>=7||rot)return;ray.setFromCamera(new THREE.Vector2(e.clientX/W*2-1,1-e.clientY/Hh*2),cam);const s=ray.intersectObjects(H.map(h=>h.s).concat(H.map(h=>h.sr)).filter(s=>s.visible))[0];if(s)return pick(H.findIndex(h=>h.s===s.object||h.sr===s.object));const h=ray.intersectObjects(H.map(h=>h.m))[0];if(h)pick(h.object.userData.i)};
   cv.addEventListener('pointerup',e=>up(e,1));cv.addEventListener('pointercancel',e=>up(e,0));cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('wheel',e=>{e.preventDefault();c.D*=Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.004);req()},{passive:false});
   d.querySelector('.zm').addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='+')c.D*=.72;if(a==='-')c.D/=.72;if(a==='l')c.a+=.4;if(a==='r')c.a-=.4;if(a)req()});
-  d.querySelector('.cl').addEventListener('click',()=>d.close());d.querySelector('.ok').addEventListener('click',()=>{if(sel>=0){cb(sel);d.close()}});
-  S={open(i,f){cb=f;d.showModal();if(i>=0){c.x=H[i].x;c.z=H[i].z;c.D=620}else{c.x=-20;c.z=-130;c.D=innerWidth<600?1750:1700}size();pick(i)},state:()=>H.map((h,i)=>{const v=new THREE.Vector3(h.x,(D.b[i][2]||7)*6+12,h.z).project(cam);return[i,(v.x+1)/2*W,(1-v.y)/2*Hh]})};
+  d.addEventListener('cancel',e=>{if(alt)e.preventDefault()});d.addEventListener('close',()=>{if(alt){const f=alt;alt=null;f()}});d.querySelector('.cl').addEventListener('click',()=>d.close());d.querySelector('.ok').addEventListener('click',()=>{if(sel>=0){alt=null;d.close();cb(sel)}});
+  S={open(i,f,g){cb=f;alt=g||null;d.classList.toggle('gate',!!g);d.querySelector('.ok').textContent=g?'Увійти':'Обрати';d.querySelector('.top').innerHTML=g?"М'ясна та сирна лавка<small>Оберіть свій будинок, щоб увійти до магазину</small>":'Оберіть свій будинок<small>Посуньте карту й торкніться будинку</small>';d.showModal();if(i>=0){c.x=H[i].x;c.z=H[i].z;c.D=620}else{c.x=-20;c.z=-130;c.D=innerWidth<600?1750:1700}size();pick(i)},state:()=>H.map((h,i)=>{const v=new THREE.Vector3(h.x,(D.b[i][2]||7)*6+12,h.z).project(cam);return[i,(v.x+1)/2*W,(1-v.y)/2*Hh]})};
 }
 return{
   name(D,i){const b=D.b[i],same=D.b.filter(q=>q[0]===b[0]&&q[1]===b[1]);return D.s[b[0]]+', '+b[1]+(same.length>1&&Math.min(...same.map(q=>q[4][1]))===b[4][1]?' (новий корпус)':'')},
   geo(D,i){const p=D.b[i][4];let x=0,y=0;for(let k=0;k<p.length;k+=2){x+=p[k];y+=p[k+1]}const n=p.length/2;return[(D.o[0]+y/n/222640).toFixed(5),(D.o[1]+x/n/(222640*Math.cos(D.o[0]*Math.PI/180))).toFixed(5)]},
-  open(D,i,f){if(!S)build(D);S.open(i,f)},state:()=>S.state()}
+  open(D,i,f,g){if(!S)build(D);S.open(i,f,g)},state:()=>S.state()}
 })();
