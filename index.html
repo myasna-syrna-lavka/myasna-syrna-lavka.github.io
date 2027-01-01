@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>М'ясна та сирна лавка</title>
-<meta name="description" content="Ковбаси та м'ясні делікатеси. Оберіть товар і замовте онлайн.">
+<meta name="description" content="Ковбаси, м'ясні делікатеси та сири. Оберіть товар і замовте онлайн.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;800;900&display=swap">
 <style>
 :root{--red:#7f1d1a;--hot:#b3261e;--ink:#241512;--mut:#6a524b;--line:#ead9d2}
@@ -61,7 +61,9 @@ salami:()=>sh+'<g transform="rotate(-9 200 170)"><rect x="42" y="112" width="250
 balyk:()=>slab('#dd8478','#6b2a15',line('M84 150 Q92 116 130 114 L250 107','#f8e6da',9)+[0,1,2,3,4].map(i=>line(`M${100+i*32} ${150+i%3*14} q22 ${10-i%2*18} 44 4`,'#efb0a3',4)).join(''))+[[296,226],[328,238]].map(([x,y])=>el(x,y,46,26,'#6b2a15')+el(x,y-3,42,22,'#e49286')+band(`M${x-36} ${y-8} q34 -22 70 0`,'#f8e6da',6)).join(''),
 bochok:()=>slab('#e29a8c','#7d3414',[['#f9ebdf',17],['#cf6156',19],['#f9ebdf',13],['#c4524a',16],['#f9ebdf',15]].map(([c,w],i)=>band(`M84 ${129+i*22} Q150 ${113+i*22} 200 ${125+i*22} T298 ${119+i*22}`,c,w)).join('')),
 shponder:()=>slab('#d08a68','#8a4312',[['#f4dfc4',20],['#b9604a',22],['#f4dfc4',12],['#a84f3c',22]].map(([c,w],i)=>band(`M84 ${134+i*25} Q150 ${146+i*25} 200 ${130+i*25} T298 ${128+i*25}`,c,w)).join(''))+'<path d="M60 130 Q74 90 122 88 L262 80 Q312 82 319 120 Q300 98 262 98 L128 105 Q86 108 60 142z" fill="#a9581a"/>'+Array.from({length:60},()=>{const t=R();return `<circle cx="${(90+t*205).toFixed(0)}" cy="${(100-t*11+R()*10-5).toFixed(0)}" r="${(1.8+R()*1.6).toFixed(1)}" fill="${['#3a1a0a','#d93b1f','#5c7a2e','#f0c060'][Math.floor(R()*4)]}"/>`}).join(''),
-pashtet:()=>sh+'<rect x="48" y="104" width="230" height="124" rx="36" fill="#b98a3c"/><rect x="48" y="104" width="230" height="112" rx="36" fill="#dcae58"/><rect x="100" y="104" width="112" height="112" fill="#f6ead0"/><text x="156" y="170" font-family="Fira Sans,Arial" font-weight="800" font-size="24" fill="#7a2016" text-anchor="middle">ПАШТЕТ</text><path d="M48 142 q-26 -10 -20 18 q-6 28 20 18z" fill="#b98a3c"/>'+el(276,162,32,56,'#b98a3c')+el(278,162,27,50,'#c89a83')+specks(278,162,25,47,22,1.2,2.4,'#9d6d59')
+pashtet:()=>sh+'<rect x="48" y="104" width="230" height="124" rx="36" fill="#b98a3c"/><rect x="48" y="104" width="230" height="112" rx="36" fill="#dcae58"/><rect x="100" y="104" width="112" height="112" fill="#f6ead0"/><text x="156" y="170" font-family="Fira Sans,Arial" font-weight="800" font-size="24" fill="#7a2016" text-anchor="middle">ПАШТЕТ</text><path d="M48 142 q-26 -10 -20 18 q-6 28 20 18z" fill="#b98a3c"/>'+el(276,162,32,56,'#b98a3c')+el(278,162,27,50,'#c89a83')+specks(278,162,25,47,22,1.2,2.4,'#9d6d59'),
+  syr:p=>{const [f,t,s,h]=p.c,w=p.kg[0]>1?250:190,x=200-w/2-14,o=f=>h?f.map(([a,b,r])=>el(x+w*a,150+74*b,r,r*.8,s)).join(''):'';return sh+`<path d="M${x} 150 l42 -42 h${w} l-42 42z" fill="${t}"/><path d="M${x+w} 150 l42 -42 v84 l-42 52z" fill="${s}"/><rect x="${x}" y="150" width="${w}" height="94" fill="${f}"/>`+o([[.14,.3,9],[.34,.8,12],[.5,.25,7],[.68,.62,13],[.87,.28,8],[.9,.95,7]])+line(`M${x+6} 156 h${w-12}`,'#fff6cf',4)},
+  slices:p=>sh+[[118,-13],[154,-4],[190,6]].map(([x,a],i)=>`<g transform="rotate(${a} ${x+50} 175)"><rect x="${x}" y="98" width="122" height="146" rx="9" fill="${p.c[1]}"/><rect x="${x}" y="98" width="115" height="139" rx="9" fill="${p.c[0]}"/>${i>1?line(`M${x+12} 112 h86`,'#fff6cf',5):''}</g>`).join('')
 };
 // Товари: ціна за per, kg — орієнтовна вага однієї штуки [від, до]
 const P=[
@@ -70,13 +72,23 @@ const P=[
 {id:'balyk',n:'Балик Троїцький',d:'Копчено-варений, вищий сорт',w:'Шматок ≈ 0,7–1,1 кг',pr:341.78,per:'кг',kg:[.7,1.1],u:'шт',bg:'#f4d9d3'},
 {id:'bochok',n:'Бочок порційний',d:'Копчено-варений, вищий сорт',w:'Порція ≈ 0,3 кг',pr:296.67,per:'кг',kg:[.3,.3],u:'шт',bg:'#f1dccd'},
 {id:'shponder',n:'Шпондер печений',d:'Вищий сорт',w:'Шматок ≈ 0,6–0,8 кг',pr:438.5,per:'кг',kg:[.6,.8],u:'шт',bg:'#efdcbb'},
-{id:'pashtet',n:'Паштет Duda',d:'Польща',w:'300 г',pr:64.48,per:'шт',kg:null,u:'шт',bg:'#e9e0c9'}];
+{id:'pashtet',n:'Паштет Duda',d:'Польща',w:'300 г',pr:64.48,per:'шт',kg:null,u:'шт',bg:'#e9e0c9'},
+ {id:'bk1',k:'syr',a:'syr',n:'Сир Буковинський, 1 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 1 кг',pr:335.58,per:'кг',kg:[1,1],u:'шт',bg:'#fdeab5',c:["#ffcb42","#ffe08a","#d99a1c",1]},
+ {id:'bk2',k:'syr',a:'syr',n:'Сир Буковинський, 2 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 2 кг',pr:331.7,per:'кг',kg:[2,2],u:'шт',bg:'#fdeab5',c:["#ffcb42","#ffe08a","#d99a1c",1]},
+ {id:'ga1',k:'syr',a:'syr',n:'Сир Гауда, 1 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 1 кг',pr:342.39,per:'кг',kg:[1,1],u:'шт',bg:'#fbe2b0',c:["#f9bd35","#ffd873","#c9801a",1]},
+ {id:'kl1',k:'syr',a:'syr',n:'Сир Класичний, 1 кг',d:'Твердий, 50% жиру',w:'Брус ≈ 1 кг',pr:335.58,per:'кг',kg:[1,1],u:'шт',bg:'#fff0bd',c:["#ffd34d","#ffe38a","#e0a820",1]},
+ {id:'kl2',k:'syr',a:'syr',n:'Сир Класичний, 2 кг',d:'Твердий, 50% жиру',w:'Брус ≈ 2 кг',pr:331.7,per:'кг',kg:[2,2],u:'шт',bg:'#fff0bd',c:["#ffd34d","#ffe38a","#e0a820",1]},
+ {id:'mo1',k:'syr',a:'syr',n:'Сир Моцарелла, 1 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 1 кг',pr:342.39,per:'кг',kg:[1,1],u:'шт',bg:'#f6e3a8',c:["#fff3cf","#fffaea","#e2cf9b",0]},
+ {id:'mo2',k:'syr',a:'syr',n:'Сир Моцарелла, 2 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 2 кг',pr:338.42,per:'кг',kg:[2,2],u:'шт',bg:'#f6e3a8',c:["#fff3cf","#fffaea","#e2cf9b",0]},
+ {id:'spv',k:'syr',a:'slices',n:'Сир плавлений Вершковий',d:'Скибками, 50% жиру',w:'70 г',pr:17.66,per:'шт',kg:null,u:'шт',bg:'#fff0bd',c:["#ffe28a","#e8bf4e"]},
+ {id:'spd',k:'syr',a:'slices',n:'Сир плавлений Дружба',d:'Скибками, 55% жиру',w:'70 г',pr:17.66,per:'шт',kg:null,u:'шт',bg:'#fff0bd',c:["#ffd76a","#dfae3a"]},
+ {id:'spm',k:'syr',a:'slices',n:'Сир плавлений Моцарелла',d:'Скибками, 45% жиру',w:'70 г',pr:17.66,per:'шт',kg:null,u:'шт',bg:'#fff0bd',c:["#fff3cf","#dfcc98"]}];
 const HOOK='https://script.google.com/macros/s/AKfycbz4QuJAtWNDtlogHoQNbWdhePQAjfhCIkh1UgnLPdpkVxRSCgCYlFM58ko0XPgXL09O/exec';
 const $=i=>document.getElementById(i),K='smachna-kovbasa-1',F=['fn','ft','fa'];
 let c={};
 try{const s=JSON.parse(localStorage.getItem(K)||'{}');for(const p of P)if(Number.isInteger(s.c?.[p.id])&&s.c[p.id]>0)c[p.id]=Math.min(50,s.c[p.id]);F.forEach(f=>{$(f).value=s[f]||''})}catch{}
 const n2=x=>x.toFixed(2).replace('.',','),r=(a,b)=>Math.round(a)===Math.round(b)?`${Math.round(a)}`:`${Math.round(a)}–${Math.round(b)}`;
-$('g').innerHTML=P.map(p=>`<article data-k="${p.k||'kovbasa'}"><svg viewBox="0 30 400 250" aria-hidden="true"><rect y="30" width="400" height="250" fill="${p.bg}"/>${ART[p.id]()}</svg><div class="t"><h3>${p.n}</h3><p class="m">${p.d}</p><p class="m">${p.w}</p><p class="p">${n2(p.pr)} <small>грн/${p.per}</small></p><div class="b" id="b-${p.id}"></div></div></article>`).join('');
+$('g').innerHTML=P.map(p=>`<article data-k="${p.k||'kovbasa'}"><svg viewBox="0 30 400 250" aria-hidden="true"><rect y="30" width="400" height="250" fill="${p.bg}"/>${ART[p.a||p.id](p)}</svg><div class="t"><h3>${p.n}</h3><p class="m">${p.d}</p><p class="m">${p.w} · ${p.kg?"≈ "+r(p.pr*p.kg[0],p.pr*p.kg[1])+" грн":n2(p.pr)+" грн/шт"}</p><p class="p">${n2(p.kg?p.pr/10:p.pr*100/parseInt(p.w))} <small>грн/100 г</small></p><div class="b" id="b-${p.id}"></div></div></article>`).join('');
 function draw(foc){
   let lo=0,hi=0,cnt=0;const it=P.filter(p=>c[p.id]);
   P.forEach(p=>{$('b-'+p.id).innerHTML=c[p.id]?`<div class="s"><button data-d="-1" data-i="${p.id}" aria-label="Менше: ${p.n}">−</button><b>${c[p.id]} ${p.u}</b><button data-d="1" data-i="${p.id}" aria-label="Більше: ${p.n}">+</button></div>`:`<button data-d="1" data-i="${p.id}" aria-label="Замовити ${p.n}">Замовити</button>`});
