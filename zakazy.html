@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Замовлення</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;800&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--red:#7f1d1a;--ink:#241512;--mut:#6a524b;--line:#e6d5cd;--bg:#f6ece7}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Fira Sans",system-ui,sans-serif;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:12px 14px 10px}
+.top{display:flex;align-items:center;gap:10px;max-width:720px;margin:auto}h1{font-size:22px;line-height:1.2;margin:0;flex:1}
+#re{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px;min-height:44px;padding:0 14px}
+#sum{max-width:720px;margin:4px auto 10px;font-size:15px}
+#tabs{display:flex;gap:6px;overflow-x:auto;max-width:720px;margin:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;border:0;border-radius:99px;min-height:40px;padding:0 14px;background:rgba(255,255,255,.16);color:#fff}#tabs [aria-pressed=true]{background:#fff;color:var(--red);font-weight:600}
+main{max-width:720px;margin:auto;padding:12px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.h{display:flex;justify-content:space-between;align-items:start;gap:10px}.h b{font-size:18px}.h small{display:block;color:var(--mut);font-size:14px}
+.st{flex:none;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
+.s0{background:#ffe599}.s1{background:#cfe2f3}.s2{background:#d9d2e9}.s3{background:#d9ead3}.s4{background:#e6e6e6}
+.it{white-space:pre-line;margin:10px 0;padding:10px 12px;background:#fbf5f2;border-radius:12px}
+.pr{font-weight:800;font-size:18px}.c p{margin:4px 0;overflow-wrap:anywhere}.m{color:var(--mut)}
+.a{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.a>*{flex:1 1 130px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);font-weight:600;padding:0 10px;text-align:center}
+.a .go{background:var(--red);border-color:var(--red);color:#fff}
+#msg{text-align:center;padding:36px 16px;color:var(--mut)}#msg a{color:var(--red);font-weight:600}
+dialog{border:0;border-radius:20px;padding:18px;width:min(440px,calc(100% - 24px));color:var(--ink)}dialog::backdrop{background:rgba(30,8,5,.55)}
+dialog h2{margin:0 0 12px;font-size:20px}label{display:block;margin-bottom:12px;font-weight:600}label small{display:block;font-weight:400;color:var(--mut)}
+label input,label select{display:block;width:100%;min-height:48px;margin-top:4px;border:1px solid #b79f95;border-radius:12px;padding:0 12px;background:#fff;font-weight:400}
+#er{color:#a3120c;margin:0 0 8px}#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#241512;color:#fff;border-radius:12px;padding:12px 18px;z-index:9;max-width:90vw}
+:focus-visible{outline:3px solid #e8a400;outline-offset:2px}button:disabled{opacity:.55}
+</style></head><body>
+<header><div class="top"><h1>Замовлення</h1><button id="re">Оновити</button></div><div id="sum"></div><div id="tabs"></div></header>
+<main><div id="msg" role="status">Завантажую замовлення…</div><div id="list"></div></main>
+<dialog id="dl"><form id="fm"><h2 id="dt"></h2>
+<label>Статус<select id="fs"></select></label>
+<label>Фактична сума, грн<input id="fx" inputmode="decimal" autocomplete="off"><small id="fh"></small></label>
+<label>Примітка<input id="fn" maxlength="500" autocomplete="off"></label>
+<p id="er" role="alert" hidden></p><div class="a"><button type="button" id="no">Закрити</button><button class="go" id="ok">Зберегти</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const WEB='https://script.google.com/macros/s/AKfycbz4QuJAtWNDtlogHoQNbWdhePQAjfhCIkh1UgnLPdpkVxRSCgCYlFM58ko0XPgXL09O/exec';
+const $=i=>document.getElementById(i),T=window.Telegram&&Telegram.WebApp,init=T&&T.initData||'';
+const ST=['Нове','Підтверджено','Відправлено','Виконано','Скасовано'],NEXT=['Підтвердити','Відправлено','Виконано'];
+const TABS=[['Активні',s=>s<3],['Нові',s=>s===0],['Виконані',s=>s===3],['Скасовані',s=>s===4],['Усі',()=>true]];
+let L=null,tab=0,cur=null,busy=false;
+const num=v=>Number(String(v).replace(/\s/g,'').replace(',','.'))||0,gr=n=>num(n).toLocaleString('uk-UA',{maximumFractionDigits:2})+' грн';
+const si=o=>Math.max(0,ST.indexOf(o.st));
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const toast=x=>{$('toast').textContent=x;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,2600)};
+const ERR={auth:'Не вдалося підтвердити ваш вхід. Закрийте застосунок і відкрийте його знову з чату з ботом.',moved:'Таблиця змінилася. Список оновлено, спробуйте ще раз.',bad:'Перевірте суму: потрібне число, наприклад 1250.'};
+async function api(p){const r=await fetch(WEB,{method:'POST',body:new URLSearchParams({...p,init})});return r.json()}
+function price(o){const d=num(o.disc),k=1-d/100;return 'від '+gr(Math.round(num(o.lo)*k))+' до '+gr(Math.round(num(o.hi)*k))+(d?' (зі знижкою '+d+'%)':'')}
+function card(o){const s=si(o),c=el('article','c'),h=el('div','h'),l=el('div');l.append(el('b','','№ '+o.no),el('small','',(o.d?new Date(o.d).toLocaleString('uk-UA',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'')+(o.from?' · '+o.from:'')));h.append(l,el('span','st s'+s,ST[s]));
+ c.append(h,el('div','it',o.items),el('div','pr',o.sum!==''?'Сплачено '+gr(o.sum):price(o)));
+ if(o.name)c.append(el('p','',o.name));if(o.phone)c.append(el('p','',o.phone));if(o.house)c.append(el('p','','🏠 '+o.house));if(o.addr)c.append(el('p','m',o.addr));if(o.note)c.append(el('p','','📝 '+o.note));
+ const a=el('div','a'),ph=String(o.phone).replace(/[^\d+]/g,'');
+ if(ph.length>8){const t=el('a','','Подзвонити');t.href='tel:'+ph;a.append(t)}
+ const e=el('button','','Змінити');e.onclick=()=>open_(o,s);a.append(e);
+ if(s<3){const n=el('button','go',NEXT[s]);n.onclick=()=>s===2?open_(o,3):save(o,ST[s+1],o.sum,o.note,n);a.append(n)}
+ c.append(a);return c}
+function draw(){const n=L.filter(o=>si(o)===0).length,now=new Date(),m=L.filter(o=>{const d=new Date(o.d);return si(o)===3&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}).reduce((a,o)=>a+(num(o.sum)||num(o.lo)),0);
+ $('sum').textContent='Нових: '+n+' · Виконано за місяць: '+gr(m);
+ $('tabs').replaceChildren(...TABS.map((t,i)=>{const b=el('button','',t[0]+' '+L.filter(o=>t[1](si(o))).length);b.setAttribute('aria-pressed',i===tab);b.onclick=()=>{tab=i;draw()};return b}));
+ const v=L.filter(o=>TABS[tab][1](si(o)));$('list').replaceChildren(...v.map(card));$('msg').hidden=!!v.length;$('msg').textContent=L.length?'Тут поки порожньо.':'Замовлень ще немає.'}
+function fail(e){const t=ERR[e]||'Немає зв\'язку з таблицею. Натисніть «Оновити».';if(L)toast(t);else{$('msg').hidden=false;$('msg').textContent=t}}
+async function load(quiet){if(busy)return;busy=true;$('re').disabled=!quiet;try{const r=await api({app:'list'});if(r.ok){L=r.list;draw()}else if(!quiet||!L)fail(r.e)}catch(e){if(!quiet||!L)fail()}busy=false;$('re').disabled=false}
+async function save(o,st,sum,note,b){if(busy){toast('Зачекайте секунду і натисніть ще раз.');return false}busy=true;b.disabled=true;let good=false,e;try{const r=await api({app:'save',row:o.row,no:o.no,st,sum,note});good=r.ok;e=r.e||'x';if(good){L=r.list;draw();toast('Збережено: '+st)}}catch(x){e='x'}busy=false;b.disabled=false;
+ if(!good){if(e==='moved')load(true);if($('dl').open){$('er').textContent=ERR[e]||'Не збереглося. Перевірте інтернет і спробуйте ще раз.';$('er').hidden=false}else toast(ERR[e]||'Не збереглося. Спробуйте ще раз.')}return good}
+function open_(o,s){cur=o;$('dt').textContent='Замовлення № '+o.no;$('fs').replaceChildren(...ST.map(x=>el('option','',x)));$('fs').value=ST[s];$('fx').value=String(o.sum).replace('.',',');$('fh').textContent='Орієнтовно '+price(o)+'. Якщо залишити порожнім, будинку зарахується '+gr(o.lo)+'.';$('fn').value=o.note;$('er').hidden=true;$('dl').showModal()}
+$('no').onclick=()=>$('dl').close();$('re').onclick=()=>load();
+$('fm').onsubmit=async e=>{e.preventDefault();if(await save(cur,$('fs').value,$('fx').value,$('fn').value,$('ok')))$('dl').close()};
+if(init){try{T.ready();T.expand();T.setHeaderColor('#7f1d1a');T.setBackgroundColor('#f6ece7')}catch(e){}load();setInterval(()=>{if(!document.hidden&&!$('dl').open)load(true)},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dl').open)load(true)})}
+else{$('re').hidden=true;$('msg').textContent='Цей застосунок відкривається лише власнику з чату з ботом: ';const a=el('a','','відкрити бота');a.href='https://t.me/smachna_kovbasa_bot';$('msg').append(a)}
+</script></body></html>
