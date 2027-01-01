@@ -9,7 +9,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Fira Sans",sy
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 header{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:12px 14px 10px}
 .top{display:flex;align-items:center;gap:10px;max-width:720px;margin:auto}h1{font-size:22px;line-height:1.2;margin:0;flex:1}
-#re{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px;min-height:44px;padding:0 14px}
+#sw,#re{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px;min-height:44px;padding:0 14px}
 #sum{max-width:720px;margin:4px auto 10px;font-size:15px}
 #tabs{display:flex;gap:6px;overflow-x:auto;max-width:720px;margin:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
 #tabs button{flex:none;border:0;border-radius:99px;min-height:40px;padding:0 14px;background:rgba(255,255,255,.16);color:#fff}#tabs [aria-pressed=true]{background:#fff;color:var(--red);font-weight:600}
@@ -29,10 +29,11 @@ dialog h2{margin:0 0 12px;font-size:20px}label{display:block;margin-bottom:12px;
 label input,label select{display:block;width:100%;min-height:48px;margin-top:4px;border:1px solid #b79f95;border-radius:12px;padding:0 12px;background:#fff;font-weight:400}
 #er{color:#a3120c;margin:0 0 8px}#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#241512;color:#fff;border-radius:12px;padding:12px 18px;z-index:9;max-width:90vw}
 #fw{margin:0 0 12px;font-size:15px}
+#cl h2{font-size:18px;margin:18px 2px 8px}#cl h2 small{display:block;font-weight:400;font-size:14px;color:var(--mut)}#cq{width:100%;min-height:48px;border:1px solid #b79f95;border-radius:12px;padding:0 12px;background:#fff}@media(max-width:380px){h1{font-size:19px}#sw,#re{padding:0 10px}}
 :focus-visible{outline:3px solid #e8a400;outline-offset:2px}button:disabled{opacity:.55}
 </style></head><body>
-<header><div class="top"><h1>Замовлення</h1><button id="re">Оновити</button></div><div id="sum"></div><div id="tabs"></div></header>
-<main><div id="msg" role="status">Завантажую замовлення…</div><div id="list"></div></main>
+<header><div class="top"><h1 id="ti">Замовлення</h1><button id="sw">Клієнти</button><button id="re">Оновити</button></div><div id="sum"></div><div id="tabs"></div></header>
+<main><div id="msg" role="status">Завантажую замовлення…</div><div id="list"></div><div id="cl" hidden></div></main>
 <dialog id="dl"><form id="fm"><h2 id="dt"></h2>
 <label>Статус<select id="fs"></select></label>
 <div id="fq" hidden></div>
@@ -68,6 +69,16 @@ function draw(){const n=L.filter(o=>si(o)===0).length,now=new Date(),m=L.filter(
  $('sum').textContent='Нових: '+n+' · Виконано за місяць: '+gr(m);
  $('tabs').replaceChildren(...TABS.map((t,i)=>{const b=el('button','',t[0]+' '+L.filter(o=>t[1](si(o))).length);b.setAttribute('aria-pressed',i===tab);b.onclick=()=>{tab=i;draw()};return b}));
  const v=L.filter(o=>TABS[tab][1](si(o)));$('list').replaceChildren(...v.map(card));$('msg').hidden=!!v.length;$('msg').textContent=L.length?'Тут поки порожньо.':'Замовлень ще немає.'}
+// Клієнти за будинками
+let C=null,view=0;
+function clients(){const q=($('cq')?$('cq').value:'').trim().toLowerCase(),dq=q.replace(/\D/g,''),v=C.filter(c=>!q||[c.house,c.name,c.user].join(' ').toLowerCase().includes(q)||dq.length>2&&c.phone.replace(/\D/g,'').includes(dq)),H={};v.forEach(c=>(H[c.house]=H[c.house]||[]).push(c));
+ $('sum').textContent='Клієнтів: '+C.length+' · Будинків: '+new Set(C.map(c=>c.house).filter(Boolean)).size;
+ const box=$('cb');box.replaceChildren();if(!v.length)box.append(el('p','m',C.length?'Нікого не знайдено.':'Клієнтів ще немає. Вони з\'являться після входу через Telegram або замовлення.'));
+ Object.keys(H).sort((a,b)=>!a-!b||a.localeCompare(b,'uk',{numeric:true})).forEach(h=>{const g=H[h],t=el('h2','',h||'Будинок не вказано');t.append(el('small','','Клієнтів: '+g.length+' · Виконано на '+gr(g.reduce((a,c)=>a+c.sum,0))));box.append(t);
+  g.sort((a,b)=>b.sum-a.sum||b.last-a.last).forEach(c=>{const k=el('article','c'),d=el('div','h'),l=el('div');l.append(el('b','',c.name||'Без імені'),el('small','',(c.user?'@'+c.user+' · ':c.tg?'Telegram без ніка · ':'Без Telegram · ')+'останній візит '+new Date(c.last).toLocaleDateString('uk-UA',{day:'numeric',month:'long'})));d.append(l);k.append(d,el('p','',c.phone||'Телефон ще не вказав'),el('p','m',c.n?'Замовлень: '+c.n+' · Виконано на '+gr(c.sum):'Лише увійшов, ще не замовляв'));
+   const a=el('div','a'),ph=c.phone.replace(/[^\d+]/g,''),te=tel(c);if(ph.length>8){const x=el('a','','Подзвонити');x.href='tel:'+ph;a.append(x)}if(c.user||te){const x=el('button','','Написати');x.onclick=()=>T.openTelegramLink('https://t.me/'+(c.user||'+'+te));a.append(x)}if(a.children.length)k.append(a);box.append(k)})})}
+async function loadC(){if(busy)return;busy=true;$('re').disabled=true;let r=null;try{r=await api({app:'clients'})}catch(e){}busy=false;$('re').disabled=false;if(!view)return;if(r&&r.ok){C=r.clients;$('msg').hidden=true;if(!$('cq')){const i=el('input');i.id='cq';i.placeholder='Пошук: будинок, ім\'я, телефон';i.setAttribute('aria-label','Пошук клієнта');i.oninput=clients;const b=el('div');b.id='cb';$('cl').append(i,b)}clients()}else if(C)toast(ERR[r&&r.e]||'Не вдалося оновити. Спробуйте ще раз.');else{$('msg').hidden=false;$('msg').textContent=ERR[r&&r.e]||'Не вдалося завантажити клієнтів. Натисніть «Оновити».'}}
+function show(v){view=v;$('ti').textContent=v?'Клієнти':'Замовлення';$('sw').textContent=v?'Замовлення':'Клієнти';$('tabs').hidden=$('list').hidden=!!v;$('cl').hidden=!v;scrollTo(0,0);if(v){if(C)clients();else{$('sum').textContent='';$('msg').hidden=false;$('msg').textContent='Завантажую клієнтів…'}loadC()}else if(L){draw();load(true)}else load()}
 function fail(e){const t=ERR[e]||'Немає зв\'язку з таблицею. Натисніть «Оновити».';if(L)toast(t);else{$('msg').hidden=false;$('msg').textContent=t}}
 async function load(quiet){if(busy)return;busy=true;$('re').disabled=!quiet;try{const r=await api({app:'list'});if(r.ok){L=r.list;draw()}else if(!quiet||!L)fail(r.e)}catch(e){if(!quiet||!L)fail()}busy=false;$('re').disabled=false}
 async function save(o,st,sum,note,b){if(busy){toast('Зачекайте секунду і натисніть ще раз.');return false}busy=true;b.disabled=true;let good=false,e;try{const r=await api({app:'save',row:o.row,no:o.no,st,sum,note,items:st===ST[5]&&Q?JSON.stringify(Q.map(x=>x.n)):''});good=r.ok;e=r.e||'x';if(good){L=r.list;draw();toast(r.sent?'Збережено. Покупцю надіслано повідомлення.':r.sent===false?'Збережено, але повідомлення покупцю не дійшло. Подзвоніть або напишіть йому.':'Збережено: '+st)}}catch(x){e='x'}busy=false;b.disabled=false;
@@ -81,8 +92,8 @@ $('fs').onchange=tellUi;
 // Номер у міжнародному вигляді для чату t.me/+380…
 function tel(o){const d=String(o.phone).replace(/\D/g,'');return d.length===10&&d[0]==='0'?'38'+d:d.length===12&&d.startsWith('380')?d:''}
 function draft(o){return si(o)===0?'Вітаємо! Це «М\'ясна та сирна лавка», щодо вашого замовлення № '+o.no+'.':'Вітаємо! Ваше замовлення № '+o.no+' '+['','підтверджено','відправлено','виконано','скасовано','змінено: не вистачає товару'][si(o)]+'.'+(!act(si(o))?'':'\n\n'+o.items+'\n\n'+(num(o.sum)?'До сплати: '+gr(o.sum):'Орієнтовна сума: '+price(o)))+(si(o)===5?'\n\nНапишіть, будь ласка, чи підходить вам така зміна.':'')+'\n\n«М\'ясна та сирна лавка»'}
-$('no').onclick=()=>$('dl').close();$('re').onclick=()=>load();
+$('no').onclick=()=>$('dl').close();$('re').onclick=()=>view?loadC():load();$('sw').onclick=()=>{if(busy)return toast('Зачекайте секунду.');show(view?0:1)};
 $('fm').onsubmit=async e=>{e.preventDefault();if(await save(cur,$('fs').value,$('fx').value,$('fn').value,$('ok')))$('dl').close()};
-if(init){try{T.ready();T.expand();T.setHeaderColor('#7f1d1a');T.setBackgroundColor('#f6ece7')}catch(e){}load();setInterval(()=>{if(!document.hidden&&!$('dl').open)load(true)},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dl').open)load(true)})}
-else{$('re').hidden=true;$('msg').textContent='Цей застосунок відкривається лише власнику з чату з ботом: ';const a=el('a','','відкрити бота');a.href='https://t.me/smachna_kovbasa_bot';$('msg').append(a)}
+if(init){try{T.ready();T.expand();T.setHeaderColor('#7f1d1a');T.setBackgroundColor('#f6ece7')}catch(e){}load();setInterval(()=>{if(!view&&!document.hidden&&!$('dl').open)load(true)},60000);document.addEventListener('visibilitychange',()=>{if(!view&&!document.hidden&&!$('dl').open)load(true)})}
+else{$('re').hidden=$('sw').hidden=true;$('msg').textContent='Цей застосунок відкривається лише власнику з чату з ботом: ';const a=el('a','','відкрити бота');a.href='https://t.me/smachna_kovbasa_bot';$('msg').append(a)}
 </script></body></html>
