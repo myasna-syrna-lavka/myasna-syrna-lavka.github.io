@@ -71,7 +71,7 @@ const P=[
 {id:'bochok',n:'Бочок порційний',d:'Копчено-варений, вищий сорт',w:'Порція ≈ 0,3 кг',pr:296.67,per:'кг',kg:[.3,.3],u:'шт',bg:'#f1dccd'},
 {id:'shponder',n:'Шпондер печений',d:'Вищий сорт',w:'Шматок ≈ 0,6–0,8 кг',pr:438.5,per:'кг',kg:[.6,.8],u:'шт',bg:'#efdcbb'},
 {id:'pashtet',n:'Паштет Duda',d:'Польща',w:'300 г',pr:64.48,per:'шт',kg:null,u:'шт',bg:'#e9e0c9'}];
-const HOOK='https://hooks.zapier.com/hooks/catch/30030889/I8UczW9Gtuo0q4Fa/';
+const HOOK='https://script.google.com/macros/s/AKfycbz4QuJAtWNDtlogHoQNbWdhePQAjfhCIkh1UgnLPdpkVxRSCgCYlFM58ko0XPgXL09O/exec';
 const $=i=>document.getElementById(i),K='smachna-kovbasa-1',F=['fn','ft','fa'];
 let c={};
 try{const s=JSON.parse(localStorage.getItem(K)||'{}');for(const p of P)if(Number.isInteger(s.c?.[p.id])&&s.c[p.id]>0)c[p.id]=Math.min(50,s.c[p.id]);F.forEach(f=>{$(f).value=s[f]||''})}catch{}
@@ -101,7 +101,7 @@ $('send').addEventListener('click',async()=>{
   const no=String(Date.now()).slice(-6),b=$('send');b.disabled=true;b.textContent='Надсилаємо…';say('');
   try{
     const res=await fetch(HOOK,{method:'POST',body:new URLSearchParams({items,name:$('fn').value,phone:$('ft').value,address:$('fa').value,website:$('hp').value,order:no}),signal:AbortSignal.timeout(20000)});
-    if(!res.ok)throw 0;
+    if(!res.ok||!(await res.json()).ok)throw 0;
     c={};draw();say(`Замовлення № ${no} надіслано. Ми зателефонуємо для підтвердження.`,'ok');
   }catch{say('Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз або напишіть у Telegram: @bondard.','bad')}
   b.disabled=false;b.textContent='Замовити';
