@@ -154,7 +154,7 @@ const HS={kovbasa:"Ковбаси та м'ясні делікатеси",syr:'Т
 let MD=null,house=-1;const AK='mk-adresa',AF=['a1','a2','a3'];
 const js=(src,i)=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;if(i){e.integrity=i;e.crossOrigin='anonymous'}e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
 // Знижка будинку: суми виконаних замовлень за місяць
-let BS=null;const gr=x=>Math.floor(x).toString().replace(/\B(?=(\d{3})+$)/g,' ')+' грн',bsum=i=>BS&&BS.h[hn(i)]||[0,0],bpct=i=>{if(!BS||i<0)return 0;const m=Math.max(...bsum(i));return BS.t.reduce((p,t)=>m>=t[0]?t[1]:p,0)};
+let BS=null;const gr=x=>Math.floor(x).toString().replace(/\B(?=(\d{3})+$)/g,' ')+' грн',bsum=i=>BS&&BS.h[hn(i)]||[0,0],bpct=i=>{if(!BS||i<0)return 0;const m=Math.max(...bsum(i));return Math.max(BS.m&&BS.m[hn(i)]||0,BS.t.reduce((p,t)=>m>=t[0]?t[1]:p,0))};
 const btext=i=>{if(!BS||i<0)return'';const s=bsum(i),p=bpct(i),n=BS.t.find(t=>t[1]>p);return 'Знижка '+p+'% · цього місяця '+gr(s[0])+(n?' · до знижки '+n[1]+'% ще '+gr(Math.ceil(n[0]-s[0])):'')};
 const bshow=()=>{const t=btext(house);$('bon').hidden=!t;$('bon').textContent=t?'🏆 Ваш будинок. '+t:'';draw();if(window.Karta)Karta.refresh()};
 const loadB=()=>fetch(HOOK).then(r=>r.json()).then(j=>{if(j.ok){BS=j;bshow()}}).catch(()=>{});
