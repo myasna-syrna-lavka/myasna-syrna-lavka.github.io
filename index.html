@@ -103,6 +103,7 @@ main #cats{left:max(12px,calc((100vw - 1160px)/2 + 12px));right:auto;margin:0}@m
 #tgl{display:flex;align-items:center;justify-content:center;min-height:52px;margin:14px 0 8px;padding:8px 16px;border-radius:999px;background:#1c6ea4;color:#fff;font-size:17px;font-weight:800;text-align:center;text-decoration:none;box-shadow:var(--shine),0 4px 12px rgba(20,80,130,.3)}#msg small{display:block;color:var(--mut);font-size:15px;font-weight:400}
 #tgb{margin-bottom:16px;padding:14px;border-radius:18px;background:#e3f0f9;color:#12364f}#tgb p{margin:0}#tgt{font-weight:600}#tgi{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:10px;padding:8px 16px;border-radius:999px;background:#1c6ea4;color:#fff;font-size:17px;font-weight:800;text-align:center;text-decoration:none;box-shadow:var(--shine),0 4px 12px rgba(20,80,130,.3)}#tgc{margin-top:10px!important}#tgc b{font-size:22px;letter-spacing:.1em}#tgo{min-height:44px;padding:0;border:0;background:none;color:#12507a;text-decoration:underline}#tgb [hidden],#o.empty #tgb{display:none}
 #bar{transition:background .3s}body #bar.ok{background:linear-gradient(180deg,#1f8a45,#156a33);color:#fff}#bar.ok #bm{font-size:17px;font-weight:800}body #bar.ok button{background:#fff;color:#125c2c;text-shadow:none}body #send:not(:disabled),body.syr #send:not(:disabled){background:radial-gradient(120% 75% at 50% 0,rgba(255,255,255,.4),rgba(255,255,255,0) 72%),linear-gradient(180deg,#1f8a45,#156a33);color:#fff;text-shadow:0 1px 2px rgba(0,40,15,.7);box-shadow:var(--shine),0 4px 14px rgba(20,110,50,.4)}@media(prefers-reduced-motion:reduce){#bar{transition:none}}
+body #send.lg:not(:disabled){background:radial-gradient(120% 75% at 50% 0,rgba(255,255,255,.35),rgba(255,255,255,0) 72%),#1c6ea4;text-shadow:0 1px 2px rgba(0,30,60,.7);box-shadow:var(--shine),0 4px 14px rgba(20,80,130,.4)}
 </style></head><body>
 <div id="gate" hidden><div><h2>М'ясна та сирна лавка</h2><p id="gt">Завантажуємо карту будинків…</p><div id="gf" hidden><label>Будинок<select id="gl"></select></label><button type="button" id="gi">Увійти</button><button type="button" id="gm">Спробувати 3D-карту ще раз</button></div></div></div>
 <div id="tr"><button type="button" id="bb" aria-label="Знижка вашого будинку"><i aria-hidden="true">🏆</i><span>Знижка будинку</span><b id="bbp">0%</b></button><button type="button" class="cart" data-cart aria-label="Відкрити кошик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.6 12h11l2.4-8.5H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg><span>Кошик</span><b id="hc">0</b></button></div>
@@ -110,10 +111,10 @@ main #cats{left:max(12px,calc((100vw - 1160px)/2 + 12px));right:auto;margin:0}@m
 <main><nav class="w" id="cats" aria-label="Категорії"><button type="button" data-k="kovbasa">Ковбаса</button><button type="button" data-k="syr">Сир</button></nav><div class="w" id="g"></div><p class="w" id="none" hidden>Сир незабаром з'явиться. Про наявність запитайте в Telegram: <a href="https://t.me/bondard">@bondard</a></p>
 <p class="w" id="foot">Фото ілюстративні, вигляд товару може відрізнятися. Фото: Unsplash; плавлений сир: Hyeon-Jeong Suk, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Processed_cheese_1.jpg">Wikimedia Commons</a>, кадровано.</p>
 <dialog id="o" aria-label="Кошик"><button type="button" id="x" aria-label="Закрити кошик">×</button><div class="w two"><div><h2>Кошик</h2><ul id="l"></ul><p id="sum"></p><p class="m" id="note"></p><p id="bonc"></p><button type="button" id="clr" hidden></button></div>
-<div><div id="tgb"><p id="tgt"></p><a id="tgi" target="_blank" rel="noopener"></a><p id="tgc" role="status" hidden></p><button type="button" id="tgo" hidden>Вийти</button></div><label>Ім'я<input id="fn" autocomplete="name"></label><label>Телефон<input id="ft" type="tel" autocomplete="tel" inputmode="tel"></label><div id="adr"><b>Будинок</b><button type="button" id="mb">🏘️ Обрати свій будинок на 3D-карті</button><select id="hl" aria-label="Будинок зі списку"><option value="" disabled>або оберіть зі списку</option></select><div class="tri"><label>Під'їзд<input id="a1" inputmode="numeric" maxlength="6"></label><label>Поверх<input id="a2" inputmode="numeric" maxlength="6"></label><label>Квартира<input id="a3" maxlength="8"></label></div></div><label>Коментар до замовлення<textarea id="fa" rows="2"></textarea></label>
+<div><div id="tgb"><p id="tgt"></p><a id="tgi" target="_blank" rel="noopener"></a><p id="tgc" role="status" hidden></p><button type="button" id="tgo" hidden>Вийти</button></div><label>Ім'я<input id="fn" autocomplete="name"></label><label>Телефон<input id="ft" type="tel" autocomplete="tel" inputmode="tel"></label><div id="adr" hidden><b>Будинок</b><button type="button" id="mb">🏘️ Обрати свій будинок на 3D-карті</button><select id="hl" aria-label="Будинок зі списку"><option value="" disabled>або оберіть зі списку</option></select></div><label>Коментар до замовлення<textarea id="fa" rows="2"></textarea></label>
 <label class="hp" aria-hidden="true">Сайт<input id="hp" tabindex="-1" autocomplete="off"></label>
 <p id="min"></p><button id="send" type="button">Замовити</button>
-<p id="msg" role="status">Ім'я, телефон та адреса потрібні лише для цього замовлення.</p></div></div>
+<p id="msg" role="status">Ім'я та телефон потрібні лише для цього замовлення.</p></div></div>
 <div class="w"><p class="m" style="margin-top:22px">Ціни на 30.12.2026. Вага орієнтовна, точну суму скажемо після зважування. Фото ілюстративні. Питання: <a href="https://t.me/bondard">@bondard</a></p></div></dialog></main>
 <div id="bar" hidden><div class="w"><div><b id="bt"></b><small id="bm"></small></div><button type="button" data-cart>Відкрити кошик</button></div></div>
 <script>
@@ -162,7 +163,7 @@ function draw(foc){
   if(cnt)was=null;$('clr').hidden=!cnt&&!was;$('clr').textContent=cnt?'🗑 Очистити кошик':'↩ Повернути товари';
   scale(lo);
   $('bar').hidden=!cnt;$('hc').textContent=cnt;$('o').classList.toggle('empty',!cnt);$('bt').textContent=`${cnt} шт: ${t}`;
-  const left=Math.ceil(MIN-lo),ok=cnt>0&&left<=0;$('bar').classList.toggle('ok',ok);if(!busy){$('send').disabled=!ok;$('send').textContent=ok?'Замовити':`Ще ${left} грн до замовлення`}
+  const left=Math.ceil(MIN-lo),ok=cnt>0&&left<=0;$('bar').classList.toggle('ok',ok);if(!busy){$('send').disabled=!ok;$('send').classList.toggle('lg',ok&&!TG);$('send').textContent=ok?(TG?'Замовити':'Увійти через Telegram, щоб замовити'):`Ще ${left} грн до замовлення`}
   $('min').textContent=!cnt?'':ok?'✓ Доставка доступна':`Доставка від ${MIN} грн. Додайте товарів ще на ${left} грн.`;$('min').className=ok?'ok':'';$('bm').textContent=ok?'✓ Можна оформити':`Ще ${left} грн до доставки від ${MIN} грн`;
   try{localStorage.setItem(K,JSON.stringify({c,fn:$('fn').value,ft:$('ft').value,fa:$('fa').value}))}catch{}
   if(foc)(document.querySelector(`#b-${foc[0]} [data-d="${foc[1]}"]`)||document.querySelector(`#b-${foc[0]} button`)).focus();
@@ -170,21 +171,22 @@ function draw(foc){
 $('g').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=b.dataset.i,q=(c[i]||0)+Number(b.dataset.d);if(q<1)delete c[i];else c[i]=Math.min(50,q);draw([i,b.dataset.d])});
 F.forEach(f=>$(f).addEventListener('input',()=>draw()));
 $('l').addEventListener('click',e=>{const d=e.target.closest('[data-d]'),x=e.target.closest('[data-x]');if(!d&&!x)return;const i=d?d.dataset.i:x.dataset.x,q=d?(c[i]||0)+Number(d.dataset.d):0;if(q<1)delete c[i];else c[i]=Math.min(50,q);draw();(d&&document.querySelector(`#l [data-i="${i}"][data-d="${d.dataset.d}"]`)||$('x')).focus()});
-document.querySelectorAll('[data-cart]').forEach(b=>b.addEventListener('click',()=>{if($('msg').className)say("Ім'я, телефон та адреса потрібні лише для цього замовлення.");$('o').showModal()}));
+document.querySelectorAll('[data-cart]').forEach(b=>b.addEventListener('click',()=>{if($('msg').className)say("Ім'я та телефон потрібні лише для цього замовлення.");$('o').showModal()}));
 $('clr').addEventListener('click',()=>{if(busy)return;if(was){c=was;was=null}else{was=c;c={}}draw()});
 $('x').addEventListener('click',()=>$('o').close());
 $('o').addEventListener('click',e=>{if(e.target===$('o')&&e.clientX<$('o').getBoundingClientRect().left)$('o').close()});
 const say=(t,k='')=>{$('msg').textContent=t;$('msg').className=k};
 $('send').addEventListener('click',async()=>{
+  if(!TG){$('tgb').scrollIntoView({block:'center'});return $('tgi').click()}
   const items=P.filter(p=>c[p.id]).map(p=>p.id+':'+c[p.id]).join(',');
   if(!items)return say('Спочатку оберіть товар.','bad');
   if(P.reduce((t,p)=>t+(c[p.id]||0)*p.pr*(p.kg?p.kg[0]:1),0)<MIN)return say(`Мінімальне замовлення ${MIN} грн.`,'bad');
   if($('ft').value.replace(/\D/g,'').length<9){say('Вкажіть номер телефону, щоб ми могли зателефонувати.','bad');return $('ft').focus()}
-  if(house<0){say('Оберіть свій будинок на карті або зі списку.','bad');return $('mb').focus()}
+  if(house<0){$('o').close();return askHouse()}
   const no=String(Date.now()).slice(-6),b=$('send');busy=true;b.disabled=true;b.textContent='Надсилаємо…';say('');
   try{
     const res=await fetch(HOOK,{method:'POST',body:new URLSearchParams({items,name:$('fn').value,phone:$('ft').value,address:adr(),tg:TG?TG.t:'',house:house<0?'':hn(house),website:$('hp').value,order:no}),signal:AbortSignal.timeout(20000)});
-    const jr=res.ok?await res.json():{};if(!jr.ok)throw 0;
+    const jr=res.ok?await res.json():{};if(jr.e==='login'){setTG(null);busy=false;draw();return say('Увійдіть через Telegram ще раз, щоб замовити.','bad')}if(!jr.ok)throw 0;
     c={};say(`Замовлення № ${no} надіслано. ${jr.tg?'Підтвердження і точну суму надішлемо вам у Telegram.':'Ми зателефонуємо для підтвердження.'}${jr.disc?' Знижку будинку '+jr.disc+'% враховано.':''}`,'ok');if(TG&&!jr.tg)setTG(null);if(/^[0-9a-f]{32}$/.test(jr.l||'')){const a=document.createElement('a');a.id='tgl';a.target='_blank';a.rel='noopener';a.href='https://t.me/smachna_kovbasa_bot?start=o-'+jr.l;a.textContent='Отримати підтвердження в Telegram';const n=document.createElement('small');n.textContent='Натисніть кнопку, потім «Start» у боті. Він напише вам, коли підтвердимо замовлення і точну суму.';$('msg').append(a,n)}
   }catch{say('Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз або напишіть у Telegram: @bondard.','bad')}
   busy=false;draw();
@@ -193,15 +195,15 @@ $('send').addEventListener('click',async()=>{
 const GK='ms-tg';let TG=null,lc='',lw=0,lt=0,lb=false;try{TG=JSON.parse(localStorage.getItem(GK)||'null')}catch{}if(!TG||!TG.t)TG=null;
 const pin=x=>String(parseInt(x.slice(0,8),16)%10000).padStart(4,'0');
 const newCode=()=>{lc=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');$('tgi').href='https://t.me/smachna_kovbasa_bot?start=l-'+lc};
-const tgui=()=>{$('tgt').textContent=TG?'✓ Ви увійшли через Telegram'+(TG.n?' як '+TG.n:'')+'. Підтвердження замовлення прийде в чат з ботом.':'Увійдіть через Telegram, і бот надішле вам підтвердження замовлення та точну суму. Можна замовити й без входу.';$('tgi').textContent='Увійти через Telegram';$('tgi').hidden=!!TG;$('tgo').hidden=!TG;$('tgc').hidden=true};
-const setTG=v=>{TG=v;clearTimeout(lt);lw=0;try{v?localStorage.setItem(GK,JSON.stringify(v)):localStorage.removeItem(GK)}catch{}newCode();tgui()};
+const tgui=()=>{$('tgt').textContent=TG?'✓ Ви увійшли через Telegram'+(TG.n?' як '+TG.n:'')+'. Підтвердження замовлення прийде в чат з ботом.':'Щоб замовити, увійдіть через Telegram. Бот надішле вам підтвердження замовлення та точну суму.';$('tgi').textContent='Увійти через Telegram';$('tgi').hidden=!!TG;$('tgo').hidden=!TG;$('tgc').hidden=true};
+const setTG=v=>{TG=v;clearTimeout(lt);lw=0;try{v?localStorage.setItem(GK,JSON.stringify(v)):localStorage.removeItem(GK)}catch{}newCode();tgui();draw()};
 const poll=async()=>{clearTimeout(lt);if(!lw||lb||TG)return;if(Date.now()>lw){lw=0;newCode();$('tgc').textContent='Час входу минув. Натисніть «Увійти через Telegram» ще раз.';return}
   if(document.hidden)return;lb=true;let j={};try{j=await(await fetch(HOOK,{method:'POST',body:new URLSearchParams({login:lc}),signal:AbortSignal.timeout(15000)})).json()}catch{}lb=false;
   if(j.ok){setTG({t:j.t,n:j.name});if(!$('fn').value&&j.name){$('fn').value=j.name;draw()}}else lt=setTimeout(poll,2500)};
 $('tgi').addEventListener('click',()=>{lw=Date.now()+5*60000;const t=$('tgc');t.textContent='Ваш код: ';const b=document.createElement('b');b.textContent=pin(lc);t.append(b,'. У боті натисніть «Start», звірте код і натисніть «Увійти». Потім поверніться сюди.');t.hidden=false;clearTimeout(lt);lt=setTimeout(poll,3000)});
 $('tgo').addEventListener('click',()=>setTG(null));document.addEventListener('visibilitychange',poll);newCode();tgui();
 // Вибір будинку: список і 3D-карта (karta.js, map.json)
-let MD=null,house=-1;const AK='mk-adresa',AF=['a1','a2','a3'];
+let MD=null,house=-1;const AK='mk-adresa',AF=[];
 const js=(src,i)=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;if(i){e.integrity=i;e.crossOrigin='anonymous'}e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
 // Знижка будинку: суми виконаних замовлень за місяць
 let BS=null;const gr=x=>Math.floor(x).toString().replace(/\B(?=(\d{3})+$)/g,' ')+' грн',bsum=i=>BS&&BS.h[hn(i)]||[0,0],bpct=i=>{if(!BS||i<0)return 0;const m=Math.max(...bsum(i));return Math.max(BS.m&&BS.m[hn(i)]||0,BS.t.reduce((p,t)=>m>=t[0]?t[1]:p,0))};
@@ -240,7 +242,7 @@ if(a.h)loadM().then(()=>{if(house<0)askHouse()}).catch(askHouse);else askHouse()
 $('mb').addEventListener('click',async()=>{const b=$('mb'),t=b.textContent;b.disabled=true;b.textContent='Завантажуємо карту…';
   try{await load3();b.textContent=t;Karta.open(MD,house,setH)}
   catch{b.textContent=t;say('Карта не відкрилася. Оберіть будинок зі списку.','bad')}b.disabled=false});
-const adr=()=>{const a=[],f=$('fa').value.trim();if(house>=0){a.push('Святопетрівське, '+hn(house));[["під'їзд ",'a1'],['поверх ','a2'],['кв. ','a3']].forEach(([t,i])=>{const v=$(i).value.trim();if(v)a.push(t+v)})}let r=a.join(', ');if(f)r+=(r?'. ':'')+f.slice(0,250);if(house>=0)r+=' Карта: https://maps.google.com/?q='+Karta.geo(MD,house).join(',');return r};
+const adr=()=>{const a=[],f=$('fa').value.trim();if(house>=0){a.push('Святопетрівське, '+hn(house))}let r=a.join(', ');if(f)r+=(r?'. ':'')+f.slice(0,250);if(house>=0)r+=' Карта: https://maps.google.com/?q='+Karta.geo(MD,house).join(',');return r};
 // Кнопка змінює колір під час натискання
 {const fl=b=>{if(!b||b.disabled)return;b.classList.add('pr');setTimeout(()=>b.classList.remove('pr'),380)};
 document.addEventListener('pointerdown',e=>fl(e.target.closest('button')),{passive:true});document.addEventListener('touchstart',()=>{},{passive:true});
