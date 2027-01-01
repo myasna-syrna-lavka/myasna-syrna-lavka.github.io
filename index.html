@@ -164,7 +164,7 @@ loadB();
 const saveA=()=>{try{localStorage.setItem(AK,JSON.stringify({h:house<0?'':hk(house),a:AF.map(f=>$(f).value)}))}catch{}};
 const hk=i=>MD.b[i][0]+'|'+MD.b[i][1]+'|'+MD.b[i][4][1],hn=i=>Karta.name(MD,i);
 const setH=i=>{house=i;$('hl').value=i<0?'':String(i);$('mb').classList.toggle('set',i>=0);$('mb').textContent=i<0?'🏘️ Обрати свій будинок на 3D-карті':'✓ '+hn(i)+' (змінити)';$('loc').textContent=i<0?'📍 Обрати свій будинок':'📍 '+hn(i)+' · змінити';if($('msg').className==='bad')say('');saveA();bshow()};
-let mdP=null;const loadM=()=>mdP||(mdP=(async()=>{const[m]=await Promise.all([fetch('map.json').then(r=>{if(!r.ok)throw 0;return r.json()}),js('karta.js?3')]);MD=m;kset();
+let mdP=null;const loadM=()=>mdP||(mdP=(async()=>{const[m]=await Promise.all([fetch('map.json').then(r=>{if(!r.ok)throw 0;return r.json()}),js('karta.js?4')]);MD=m;kset();
   m.s.forEach((t,k)=>{const g=document.createElement('optgroup');g.label=t;m.b.map((b,i)=>[b,i]).filter(([b])=>b[0]===k).sort((a,b)=>a[0][1].localeCompare(b[0][1],'uk',{numeric:true})).forEach(([b,i])=>g.append(new Option(hn(i),i)));$('hl').append(g)});
   try{const s=JSON.parse(localStorage.getItem(AK)||'{}');AF.forEach((f,i)=>{if(!$(f).value)$(f).value=s.a?.[i]||''});const i=m.b.findIndex((_,j)=>hk(j)===s.h);if(i>=0)setH(i)}catch{}})().catch(e=>{mdP=null;throw e}));
 document.querySelectorAll('[data-cart]').forEach(b=>b.addEventListener('click',()=>loadM().catch(()=>{})));
