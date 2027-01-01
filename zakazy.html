@@ -53,7 +53,7 @@ const ERR={auth:'Не вдалося підтвердити ваш вхід. З�
 async function api(p){const r=await fetch(WEB,{method:'POST',body:new URLSearchParams({...p,init})});return r.json()}
 function price(o){const d=num(o.disc),k=1-d/100;return 'від '+gr(Math.round(num(o.lo)*k))+' до '+gr(Math.round(num(o.hi)*k))+(d?' (зі знижкою '+d+'%)':'')}
 function card(o){const s=si(o),c=el('article','c'),h=el('div','h'),l=el('div');l.append(el('b','','№ '+o.no),el('small','',(o.d?new Date(o.d).toLocaleString('uk-UA',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'')+(o.from?' · '+o.from:'')));h.append(l,el('span','st s'+s,ST[s]));
- c.append(h,el('div','it',o.items),el('div','pr',o.sum!==''?'Сплачено '+gr(o.sum):price(o)));
+ c.append(h,el('div','it',o.items),el('div','pr',o.sum!==''?(s===3?'Сплачено ':'До сплати ')+gr(o.sum):price(o)));
  if(o.name)c.append(el('p','',o.name));if(o.phone)c.append(el('p','',o.phone));if(o.house)c.append(el('p','','🏠 '+o.house));if(o.tg)c.append(el('p','m','✈️ Отримує повідомлення від бота'));if(o.addr)c.append(el('p','m',o.addr));if(o.note)c.append(el('p','','📝 '+o.note));
  const a=el('div','a'),ph=String(o.phone).replace(/[^\d+]/g,'');
  if(ph.length>8){const t=el('a','','Подзвонити');t.href='tel:'+ph;a.append(t)}
