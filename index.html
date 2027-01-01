@@ -50,17 +50,18 @@ body.syr .cart,body.syr .del,body.syr #msg.bad{color:#3d2c00}#bar{background:var
 @media(max-width:560px){.p{font-size:20px;padding:5px 8px}.p small{font-size:12px}.t{padding:12px 10px}}
 .one{font-weight:600;color:var(--ink);margin-bottom:8px}.tot{font-weight:800;font-size:17px;line-height:1.25;margin-top:8px}.tot:empty{display:none}
 #sum:not(:empty){padding:12px 14px;border-radius:12px;background:var(--hot);color:var(--on)}#bt{font-size:19px;line-height:1.2}
+.dl{font-weight:800}#bm{display:block;font-size:14px;line-height:1.3}#min{font-weight:700;margin-bottom:10px}#min.ok{color:#1d6b34}#min:empty{display:none}#send:disabled{background:#ddd3cc;color:#4a3a33}
 </style></head><body>
-<header><div class="w"><button type="button" class="cart" data-cart aria-label="Відкрити кошик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.6 12h11l2.4-8.5H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg><span>Кошик</span><b id="hc">0</b></button><h1>М'ясна та сирна лавка</h1><p>Оберіть товар і кількість. Залиште телефон, і ми зателефонуємо для підтвердження.</p></div></header>
+<header><div class="w"><button type="button" class="cart" data-cart aria-label="Відкрити кошик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.6 12h11l2.4-8.5H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg><span>Кошик</span><b id="hc">0</b></button><h1>М'ясна та сирна лавка</h1><p>Оберіть товар і кількість. Залиште телефон, і ми зателефонуємо для підтвердження.</p><p class="dl">🚚 Доставка при замовленні від 1000 грн</p></div></header>
 <main><nav class="w" id="cats" aria-label="Категорії"><button type="button" data-k="kovbasa">Ковбаса</button><button type="button" data-k="syr">Сир</button></nav><div class="w" id="g"></div><p class="w" id="none" hidden>Сир незабаром з'явиться. Про наявність запитайте в Telegram: <a href="https://t.me/bondard">@bondard</a></p>
 <p class="w" id="foot">Фото ілюстративні, вигляд товару може відрізнятися. Фото: Unsplash; плавлений сир: Hyeon-Jeong Suk, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Processed_cheese_1.jpg">Wikimedia Commons</a>, кадровано.</p>
 <dialog id="o" aria-label="Кошик"><button type="button" id="x" aria-label="Закрити кошик">×</button><div class="w two"><div><h2>Кошик</h2><ul id="l"></ul><p id="sum"></p><p class="m" id="note"></p></div>
 <div><label>Ім'я<input id="fn" autocomplete="name"></label><label>Телефон<input id="ft" type="tel" autocomplete="tel" inputmode="tel"></label><label>Адреса доставки або коментар<textarea id="fa" rows="2" autocomplete="street-address"></textarea></label>
 <label class="hp" aria-hidden="true">Сайт<input id="hp" tabindex="-1" autocomplete="off"></label>
-<button id="send" type="button">Замовити</button>
+<p id="min"></p><button id="send" type="button">Замовити</button>
 <p id="msg" role="status">Ім'я, телефон та адреса потрібні лише для цього замовлення.</p></div></div>
 <div class="w"><p class="m" style="margin-top:22px">Ціни на 30.12.2026. Вага орієнтовна, точну суму скажемо після зважування. Фото ілюстративні. Питання: <a href="https://t.me/bondard">@bondard</a></p></div></dialog></main>
-<div id="bar" hidden><div class="w"><b id="bt"></b><button type="button" data-cart>Відкрити кошик</button></div></div>
+<div id="bar" hidden><div class="w"><div><b id="bt"></b><small id="bm"></small></div><button type="button" data-cart>Відкрити кошик</button></div></div>
 <script>
 // Фото: Unsplash (вільна ліцензія); плавлений сир: Hyeon-Jeong Suk, CC BY 2.0
 const U=(x,q='')=>'https://images.unsplash.com/photo-'+x+'?w=640&h=400&fit=crop&q=70&auto=format'+q;
@@ -87,6 +88,8 @@ const P=[
 // Вага однієї штуки: [середня, ± відхилення], кг
 const W={stril:[.8,.1],salami:[.4,.05],balyk:[.9,.2],bochok:[.3,.05],shponder:[.7,.1],bk1:[1,.1],bk2:[2,.2],ga1:[1,.1],kl1:[1,.1],kl2:[2,.2],mo1:[1,.1],mo2:[2,.2]};
 for(const p of P)if(W[p.id]){const[a,d]=W[p.id];p.kg=[+(a-d).toFixed(3),+(a+d).toFixed(3)];p.w=p.w.split(' ')[0]+' '+String(a).replace('.',',')+' кг ± '+Math.round(d*1000)+' г'}
+const MIN=1000; // мінімальна сума замовлення, грн
+let busy=false;
 const HOOK='https://script.google.com/macros/s/AKfycbz4QuJAtWNDtlogHoQNbWdhePQAjfhCIkh1UgnLPdpkVxRSCgCYlFM58ko0XPgXL09O/exec';
 const $=i=>document.getElementById(i),K='smachna-kovbasa-1',F=['fn','ft','fa'];
 let c={};
@@ -102,6 +105,8 @@ function draw(foc){
   const ex=it.every(p=>!p.kg),t=it.length?(ex?`${n2(lo)} грн`:vd(lo,hi)):'';
   $('sum').textContent=t&&'Разом: '+t;$('note').textContent=t&&!ex?'Точна сума після зважування.':'';
   $('bar').hidden=!cnt;$('hc').textContent=cnt;$('o').classList.toggle('empty',!cnt);$('bt').textContent=`${cnt} шт: ${t}`;
+  const left=Math.ceil(MIN-lo),ok=cnt>0&&left<=0;if(!busy){$('send').disabled=!ok;$('send').textContent=ok?'Замовити':`Ще ${left} грн до замовлення`}
+  $('min').textContent=!cnt?'':ok?'✓ Доставка доступна':`Доставка від ${MIN} грн. Додайте товарів ще на ${left} грн.`;$('min').className=ok?'ok':'';$('bm').textContent=ok?'✓ Можна оформити':`Ще ${left} грн до доставки від ${MIN} грн`;
   try{localStorage.setItem(K,JSON.stringify({c,fn:$('fn').value,ft:$('ft').value,fa:$('fa').value}))}catch{}
   if(foc)(document.querySelector(`#b-${foc[0]} [data-d="${foc[1]}"]`)||document.querySelector(`#b-${foc[0]} button`)).focus();
 }
@@ -115,14 +120,15 @@ const say=(t,k='')=>{$('msg').textContent=t;$('msg').className=k};
 $('send').addEventListener('click',async()=>{
   const items=P.filter(p=>c[p.id]).map(p=>p.id+':'+c[p.id]).join(',');
   if(!items)return say('Спочатку оберіть товар.','bad');
+  if(P.reduce((t,p)=>t+(c[p.id]||0)*p.pr*(p.kg?p.kg[0]:1),0)<MIN)return say(`Мінімальне замовлення ${MIN} грн.`,'bad');
   if($('ft').value.replace(/\D/g,'').length<9){say('Вкажіть номер телефону, щоб ми могли зателефонувати.','bad');return $('ft').focus()}
-  const no=String(Date.now()).slice(-6),b=$('send');b.disabled=true;b.textContent='Надсилаємо…';say('');
+  const no=String(Date.now()).slice(-6),b=$('send');busy=true;b.disabled=true;b.textContent='Надсилаємо…';say('');
   try{
     const res=await fetch(HOOK,{method:'POST',body:new URLSearchParams({items,name:$('fn').value,phone:$('ft').value,address:$('fa').value,website:$('hp').value,order:no}),signal:AbortSignal.timeout(20000)});
     if(!res.ok||!(await res.json()).ok)throw 0;
-    c={};draw();say(`Замовлення № ${no} надіслано. Ми зателефонуємо для підтвердження.`,'ok');
+    c={};say(`Замовлення № ${no} надіслано. Ми зателефонуємо для підтвердження.`,'ok');
   }catch{say('Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз або напишіть у Telegram: @bondard.','bad')}
-  b.disabled=false;b.textContent='Замовити';
+  busy=false;draw();
 });
 const cat=k=>{document.body.classList.toggle('syr',k==='syr');document.querySelectorAll('#cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));let n=0;document.querySelectorAll('#g article').forEach(a=>{a.hidden=a.dataset.k!==k;if(!a.hidden)n++});$('g').hidden=!n;$('none').hidden=n>0};
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cat(b.dataset.k)});
