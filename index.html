@@ -38,33 +38,32 @@ label{display:block;font-weight:600;margin-bottom:12px}input,textarea{display:bl
 #o .two{grid-template-columns:minmax(0,1fr)}#x{position:absolute;right:8px;top:8px;width:48px;height:48px;border:0;background:none;font-size:34px;line-height:1}
 #l li{display:block;padding:14px 0}#l li>div{display:flex;justify-content:space-between;align-items:center;gap:12px}#l li>div+div{margin-top:8px}#l .s{width:170px}.del{border:0;background:none;color:var(--hot);text-decoration:underline;min-height:44px}
 #o.empty label,#o.empty #send,#o.empty #msg:not(.ok){display:none}#bar button{border:0;border-radius:10px;background:#fff;color:var(--ink);font-weight:800;padding:12px 18px}
+.ph{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
+body{--on:#fff;--page:#c9473c;--card:#fff3f0;background:var(--page)}
+body.syr{--red:#ffc928;--hot:#ffd84d;--on:#3d2c00;--page:#ffe27a;--card:#fffbe8;--mut:#66562a;--line:#ecdc9f}
+header,.b>button,.s button,#send,.p,#hc,#cats button[aria-pressed=true]{color:var(--on)}
+main:has(#cats [data-k=syr][aria-pressed=true]){background:none}article,#o{background:var(--card)}
+.p{align-self:flex-start;margin-top:auto;padding:6px 11px;border-radius:10px;background:var(--hot);white-space:nowrap}.t .m:last-of-type{margin-bottom:8px}
+#cats button[data-k=kovbasa]{border-color:#7f1d1a;color:#7f1d1a}#cats button[data-k=kovbasa][aria-pressed=true]{background:#7f1d1a;color:#fff;border-color:#fff}
+body.syr .cart,body.syr .del,body.syr #msg.bad{color:#3d2c00}#bar{background:var(--red);color:var(--on)}
+#foot{padding-bottom:26px;font-size:14px;color:#fff}body.syr #foot{color:#3d2c00}#foot a{color:inherit}
+@media(max-width:560px){.p{font-size:20px;padding:5px 8px}.p small{font-size:12px}.t{padding:12px 10px}}
 </style></head><body>
 <header><div class="w"><button type="button" class="cart" data-cart aria-label="Відкрити кошик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.6 12h11l2.4-8.5H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg><span>Кошик</span><b id="hc">0</b></button><h1>М'ясна та сирна лавка</h1><p>Оберіть товар і кількість. Залиште телефон, і ми зателефонуємо для підтвердження.</p></div></header>
 <main><nav class="w" id="cats" aria-label="Категорії"><button type="button" data-k="kovbasa">Ковбаса</button><button type="button" data-k="syr">Сир</button></nav><div class="w" id="g"></div><p class="w" id="none" hidden>Сир незабаром з'явиться. Про наявність запитайте в Telegram: <a href="https://t.me/bondard">@bondard</a></p>
+<p class="w" id="foot">Фото ілюстративні, вигляд товару може відрізнятися. Фото: Unsplash; плавлений сир: Hyeon-Jeong Suk, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Processed_cheese_1.jpg">Wikimedia Commons</a>, кадровано.</p>
 <dialog id="o" aria-label="Кошик"><button type="button" id="x" aria-label="Закрити кошик">×</button><div class="w two"><div><h2>Кошик</h2><ul id="l"></ul><p id="sum"></p><p class="m" id="note"></p></div>
 <div><label>Ім'я<input id="fn" autocomplete="name"></label><label>Телефон<input id="ft" type="tel" autocomplete="tel" inputmode="tel"></label><label>Адреса доставки або коментар<textarea id="fa" rows="2" autocomplete="street-address"></textarea></label>
 <label class="hp" aria-hidden="true">Сайт<input id="hp" tabindex="-1" autocomplete="off"></label>
 <button id="send" type="button">Замовити</button>
 <p id="msg" role="status">Ім'я, телефон та адреса потрібні лише для цього замовлення.</p></div></div>
-<div class="w"><p class="m" style="margin-top:22px">Ціни на 30.12.2026. Вага орієнтовна, точну суму скажемо після зважування. Малюнки умовні. Питання: <a href="https://t.me/bondard">@bondard</a></p></div></dialog></main>
+<div class="w"><p class="m" style="margin-top:22px">Ціни на 30.12.2026. Вага орієнтовна, точну суму скажемо після зважування. Фото ілюстративні. Питання: <a href="https://t.me/bondard">@bondard</a></p></div></dialog></main>
 <div id="bar" hidden><div class="w"><b id="bt"></b><button type="button" data-cart>Відкрити кошик</button></div></div>
 <script>
-// Малюнки товарів
-let seed=4;const R=()=>(seed=seed*16807%2147483647)/2147483647;
-const specks=(cx,cy,rx,ry,n,a,b,c)=>{let o='';for(let i=0;i<n;i++){const t=R()*6.283,k=Math.sqrt(R())*.88;o+=`<ellipse cx="${(cx+rx*k*Math.cos(t)).toFixed(1)}" cy="${(cy+ry*k*Math.sin(t)).toFixed(1)}" rx="${(a+R()*(b-a)).toFixed(1)}" ry="${((a+R()*(b-a))*.8).toFixed(1)}" fill="${c}"/>`}return o};
-const line=(d,c,w)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`,band=(d,c,w)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none"/>`,el=(x,y,a,b,c)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`;
-const sh='<ellipse cx="200" cy="258" rx="165" ry="16" fill="#000" opacity=".16"/>';
-const slab=(body,edge,l)=>`${sh}<path d="M58 134 Q70 92 122 90 L262 82 Q312 84 318 122 L322 196 Q318 234 276 236 L104 244 Q58 240 56 204z" fill="${edge}"/><path d="M76 142 Q86 108 128 107 L258 100 Q300 102 304 132 L306 192 Q302 220 270 221 L110 228 Q74 224 74 198z" fill="${body}"/>${l}`;
-const ART={
-stril:()=>sh+[92,134,176,218].map((y,i)=>{const x=i%2*14;return line(`M${52+x} ${y+4} Q200 ${y+34} ${338+x} ${y-6}`,'#5e1f12',38)+line(`M${52+x} ${y+2} Q200 ${y+31} ${338+x} ${y-8}`,'#9c3b1f',31)+line(`M${62+x} ${y-6} Q200 ${y+20} ${328+x} ${y-16}`,'#c5663c',6)}).join(''),
-salami:()=>sh+'<g transform="rotate(-9 200 170)"><rect x="42" y="112" width="250" height="112" rx="54" fill="#54170f"/><rect x="46" y="114" width="244" height="100" rx="50" fill="#84281b"/><rect x="74" y="126" width="180" height="11" rx="5" fill="#a8482f"/>'+el(276,168,38,56,'#54170f')+el(277,168,33,51,'#b8392f')+specks(277,168,31,48,46,2,4.6,'#f7ded0')+'</g>'+[[322,226],[262,240]].map(([x,y])=>el(x,y,50,26,'#54170f')+el(x,y-3,46,22,'#c2453a')+specks(x,y-3,44,20,34,1.8,4,'#f7ded0')).join(''),
-balyk:()=>slab('#dd8478','#6b2a15',line('M84 150 Q92 116 130 114 L250 107','#f8e6da',9)+[0,1,2,3,4].map(i=>line(`M${100+i*32} ${150+i%3*14} q22 ${10-i%2*18} 44 4`,'#efb0a3',4)).join(''))+[[296,226],[328,238]].map(([x,y])=>el(x,y,46,26,'#6b2a15')+el(x,y-3,42,22,'#e49286')+band(`M${x-36} ${y-8} q34 -22 70 0`,'#f8e6da',6)).join(''),
-bochok:()=>slab('#e29a8c','#7d3414',[['#f9ebdf',17],['#cf6156',19],['#f9ebdf',13],['#c4524a',16],['#f9ebdf',15]].map(([c,w],i)=>band(`M84 ${129+i*22} Q150 ${113+i*22} 200 ${125+i*22} T298 ${119+i*22}`,c,w)).join('')),
-shponder:()=>slab('#d08a68','#8a4312',[['#f4dfc4',20],['#b9604a',22],['#f4dfc4',12],['#a84f3c',22]].map(([c,w],i)=>band(`M84 ${134+i*25} Q150 ${146+i*25} 200 ${130+i*25} T298 ${128+i*25}`,c,w)).join(''))+'<path d="M60 130 Q74 90 122 88 L262 80 Q312 82 319 120 Q300 98 262 98 L128 105 Q86 108 60 142z" fill="#a9581a"/>'+Array.from({length:60},()=>{const t=R();return `<circle cx="${(90+t*205).toFixed(0)}" cy="${(100-t*11+R()*10-5).toFixed(0)}" r="${(1.8+R()*1.6).toFixed(1)}" fill="${['#3a1a0a','#d93b1f','#5c7a2e','#f0c060'][Math.floor(R()*4)]}"/>`}).join(''),
-pashtet:()=>sh+'<rect x="48" y="104" width="230" height="124" rx="36" fill="#b98a3c"/><rect x="48" y="104" width="230" height="112" rx="36" fill="#dcae58"/><rect x="100" y="104" width="112" height="112" fill="#f6ead0"/><text x="156" y="170" font-family="Fira Sans,Arial" font-weight="800" font-size="24" fill="#7a2016" text-anchor="middle">ПАШТЕТ</text><path d="M48 142 q-26 -10 -20 18 q-6 28 20 18z" fill="#b98a3c"/>'+el(276,162,32,56,'#b98a3c')+el(278,162,27,50,'#c89a83')+specks(278,162,25,47,22,1.2,2.4,'#9d6d59'),
-  syr:p=>{const [f,t,s,h]=p.c,w=p.kg[0]>1?250:190,x=200-w/2-14,o=f=>h?f.map(([a,b,r])=>el(x+w*a,150+74*b,r,r*.8,s)).join(''):'';return sh+`<path d="M${x} 150 l42 -42 h${w} l-42 42z" fill="${t}"/><path d="M${x+w} 150 l42 -42 v84 l-42 52z" fill="${s}"/><rect x="${x}" y="150" width="${w}" height="94" fill="${f}"/>`+o([[.14,.3,9],[.34,.8,12],[.5,.25,7],[.68,.62,13],[.87,.28,8],[.9,.95,7]])+line(`M${x+6} 156 h${w-12}`,'#fff6cf',4)},
-  slices:p=>sh+[[118,-13],[154,-4],[190,6]].map(([x,a],i)=>`<g transform="rotate(${a} ${x+50} 175)"><rect x="${x}" y="98" width="122" height="146" rx="9" fill="${p.c[1]}"/><rect x="${x}" y="98" width="115" height="139" rx="9" fill="${p.c[0]}"/>${i>1?line(`M${x+12} 112 h86`,'#fff6cf',5):''}</g>`).join('')
-};
+// Фото: Unsplash (вільна ліцензія); плавлений сир: Hyeon-Jeong Suk, CC BY 2.0
+const U=(x,q='')=>'https://images.unsplash.com/photo-'+x+'?w=640&h=400&fit=crop&q=70&auto=format'+q;
+const SL='https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Processed_cheese_1.jpg/500px-Processed_cheese_1.jpg',BK=U('1655662844300-e59c3d2e7587'),KL=U('1683314573422-649a3c6ad784'),MO=U('1632200751394-832eb7d4ce5d','&crop=focalpoint&fp-x=.7&fp-y=.8&fp-z=1.7');
+const PH={stril:U('1695089028198-80245e2f5d06'),salami:U('1769772511161-08b61a55f553'),balyk:U('1524438418049-ab2acb7aa48f'),bochok:U('1776666580212-07d0e7e474b4'),shponder:U('1624174503860-478619028ab3'),pashtet:U('1621800971835-ba546089bd4b','&crop=focalpoint&fp-x=.35&fp-y=.5&fp-z=1.5'),bk1:BK,bk2:BK,ga1:U('1607127368565-0fc09ac36028'),kl1:KL,kl2:KL,mo1:MO,mo2:MO,spv:SL,spd:SL,spm:SL};
 // Товари: ціна за per, kg — орієнтовна вага однієї штуки [від, до]
 const P=[
 {id:'stril',n:'Ковбаски Стрілецькі',d:'Напівкопчені',w:'Упаковка ≈ 0,8 кг',pr:223.68,per:'кг',kg:[.8,.8],u:'уп.',bg:'#f3dccb'},
@@ -73,22 +72,22 @@ const P=[
 {id:'bochok',n:'Бочок порційний',d:'Копчено-варений, вищий сорт',w:'Порція ≈ 0,3 кг',pr:296.67,per:'кг',kg:[.3,.3],u:'шт',bg:'#f1dccd'},
 {id:'shponder',n:'Шпондер печений',d:'Вищий сорт',w:'Шматок ≈ 0,6–0,8 кг',pr:438.5,per:'кг',kg:[.6,.8],u:'шт',bg:'#efdcbb'},
 {id:'pashtet',n:'Паштет Duda',d:'Польща',w:'300 г',pr:64.48,per:'шт',kg:null,u:'шт',bg:'#e9e0c9'},
- {id:'bk1',k:'syr',a:'syr',n:'Сир Буковинський, 1 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 1 кг',pr:335.58,per:'кг',kg:[1,1],u:'шт',bg:'#fdeab5',c:["#ffcb42","#ffe08a","#d99a1c",1]},
- {id:'bk2',k:'syr',a:'syr',n:'Сир Буковинський, 2 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 2 кг',pr:331.7,per:'кг',kg:[2,2],u:'шт',bg:'#fdeab5',c:["#ffcb42","#ffe08a","#d99a1c",1]},
- {id:'ga1',k:'syr',a:'syr',n:'Сир Гауда, 1 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 1 кг',pr:342.39,per:'кг',kg:[1,1],u:'шт',bg:'#fbe2b0',c:["#f9bd35","#ffd873","#c9801a",1]},
- {id:'kl1',k:'syr',a:'syr',n:'Сир Класичний, 1 кг',d:'Твердий, 50% жиру',w:'Брус ≈ 1 кг',pr:335.58,per:'кг',kg:[1,1],u:'шт',bg:'#fff0bd',c:["#ffd34d","#ffe38a","#e0a820",1]},
- {id:'kl2',k:'syr',a:'syr',n:'Сир Класичний, 2 кг',d:'Твердий, 50% жиру',w:'Брус ≈ 2 кг',pr:331.7,per:'кг',kg:[2,2],u:'шт',bg:'#fff0bd',c:["#ffd34d","#ffe38a","#e0a820",1]},
- {id:'mo1',k:'syr',a:'syr',n:'Сир Моцарелла, 1 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 1 кг',pr:342.39,per:'кг',kg:[1,1],u:'шт',bg:'#f6e3a8',c:["#fff3cf","#fffaea","#e2cf9b",0]},
- {id:'mo2',k:'syr',a:'syr',n:'Сир Моцарелла, 2 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 2 кг',pr:338.42,per:'кг',kg:[2,2],u:'шт',bg:'#f6e3a8',c:["#fff3cf","#fffaea","#e2cf9b",0]},
- {id:'spv',k:'syr',a:'slices',n:'Сир плавлений Вершковий',d:'Скибками, 50% жиру',w:'70 г',pr:17.66,per:'шт',kg:null,u:'шт',bg:'#fff0bd',c:["#ffe28a","#e8bf4e"]},
- {id:'spd',k:'syr',a:'slices',n:'Сир плавлений Дружба',d:'Скибками, 55% жиру',w:'70 г',pr:17.66,per:'шт',kg:null,u:'шт',bg:'#fff0bd',c:["#ffd76a","#dfae3a"]},
- {id:'spm',k:'syr',a:'slices',n:'Сир плавлений Моцарелла',d:'Скибками, 45% жиру',w:'70 г',pr:17.66,per:'шт',kg:null,u:'шт',bg:'#fff0bd',c:["#fff3cf","#dfcc98"]}];
+ {id:'bk1',k:'syr',n:'Сир Буковинський, 1 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 1 кг',pr:335.58,per:'кг',kg:[1,1],u:'шт',bg:'#fdeab5'},
+ {id:'bk2',k:'syr',n:'Сир Буковинський, 2 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 2 кг',pr:331.7,per:'кг',kg:[2,2],u:'шт',bg:'#fdeab5'},
+ {id:'ga1',k:'syr',n:'Сир Гауда, 1 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 1 кг',pr:342.39,per:'кг',kg:[1,1],u:'шт',bg:'#fbe2b0'},
+ {id:'kl1',k:'syr',n:'Сир Класичний, 1 кг',d:'Твердий, 50% жиру',w:'Брус ≈ 1 кг',pr:335.58,per:'кг',kg:[1,1],u:'шт',bg:'#fff0bd'},
+ {id:'kl2',k:'syr',n:'Сир Класичний, 2 кг',d:'Твердий, 50% жиру',w:'Брус ≈ 2 кг',pr:331.7,per:'кг',kg:[2,2],u:'шт',bg:'#fff0bd'},
+ {id:'mo1',k:'syr',n:'Сир Моцарелла, 1 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 1 кг',pr:342.39,per:'кг',kg:[1,1],u:'шт',bg:'#f6e3a8'},
+ {id:'mo2',k:'syr',n:'Сир Моцарелла, 2 кг',d:'Твердий, 45% жиру',w:'Брус ≈ 2 кг',pr:338.42,per:'кг',kg:[2,2],u:'шт',bg:'#f6e3a8'},
+ {id:'spv',k:'syr',n:'Сир плавлений Вершковий',d:'Скибками, 50% жиру',w:'70 г',pr:17.66,per:'шт',kg:null,u:'шт',bg:'#fff0bd'},
+ {id:'spd',k:'syr',n:'Сир плавлений Дружба',d:'Скибками, 55% жиру',w:'70 г',pr:17.66,per:'шт',kg:null,u:'шт',bg:'#fff0bd'},
+ {id:'spm',k:'syr',n:'Сир плавлений Моцарелла',d:'Скибками, 45% жиру',w:'70 г',pr:17.66,per:'шт',kg:null,u:'шт',bg:'#fff0bd'}];
 const HOOK='https://script.google.com/macros/s/AKfycbz4QuJAtWNDtlogHoQNbWdhePQAjfhCIkh1UgnLPdpkVxRSCgCYlFM58ko0XPgXL09O/exec';
 const $=i=>document.getElementById(i),K='smachna-kovbasa-1',F=['fn','ft','fa'];
 let c={};
 try{const s=JSON.parse(localStorage.getItem(K)||'{}');for(const p of P)if(Number.isInteger(s.c?.[p.id])&&s.c[p.id]>0)c[p.id]=Math.min(50,s.c[p.id]);F.forEach(f=>{$(f).value=s[f]||''})}catch{}
 const n2=x=>x.toFixed(2).replace('.',','),r=(a,b)=>Math.round(a)===Math.round(b)?`${Math.round(a)}`:`${Math.round(a)}–${Math.round(b)}`;
-$('g').innerHTML=P.map(p=>`<article data-k="${p.k||'kovbasa'}"><svg viewBox="0 30 400 250" aria-hidden="true"><rect y="30" width="400" height="250" fill="${p.bg}"/>${ART[p.a||p.id](p)}</svg><div class="t"><h3>${p.n}</h3><p class="m">${p.d}</p><p class="m">${p.w} · ${p.kg?"≈ "+r(p.pr*p.kg[0],p.pr*p.kg[1])+" грн":n2(p.pr)+" грн/шт"}</p><p class="p">${n2(p.kg?p.pr/10:p.pr*100/parseInt(p.w))} <small>грн/100 г</small></p><div class="b" id="b-${p.id}"></div></div></article>`).join('');
+$('g').innerHTML=P.map(p=>`<article data-k="${p.k||'kovbasa'}"><img class="ph" src="${PH[p.id]}" alt="" width="640" height="400" loading="lazy" style="background:${p.bg}"><div class="t"><h3>${p.n}</h3><p class="m">${p.d}</p><p class="m">${p.w} · ${p.kg?"≈ "+r(p.pr*p.kg[0],p.pr*p.kg[1])+" грн":n2(p.pr)+" грн/шт"}</p><p class="p">${n2(p.kg?p.pr/10:p.pr*100/parseInt(p.w))} <small>грн/100 г</small></p><div class="b" id="b-${p.id}"></div></div></article>`).join('');
 function draw(foc){
   let lo=0,hi=0,cnt=0;const it=P.filter(p=>c[p.id]);
   P.forEach(p=>{$('b-'+p.id).innerHTML=c[p.id]?`<div class="s"><button data-d="-1" data-i="${p.id}" aria-label="Менше: ${p.n}">−</button><b>${c[p.id]} ${p.u}</b><button data-d="1" data-i="${p.id}" aria-label="Більше: ${p.n}">+</button></div>`:`<button data-d="1" data-i="${p.id}" aria-label="Замовити ${p.n}">Замовити</button>`});
@@ -118,7 +117,7 @@ $('send').addEventListener('click',async()=>{
   }catch{say('Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз або напишіть у Telegram: @bondard.','bad')}
   b.disabled=false;b.textContent='Замовити';
 });
-const cat=k=>{document.querySelectorAll('#cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));let n=0;document.querySelectorAll('#g article').forEach(a=>{a.hidden=a.dataset.k!==k;if(!a.hidden)n++});$('g').hidden=!n;$('none').hidden=n>0};
+const cat=k=>{document.body.classList.toggle('syr',k==='syr');document.querySelectorAll('#cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));let n=0;document.querySelectorAll('#g article').forEach(a=>{a.hidden=a.dataset.k!==k;if(!a.hidden)n++});$('g').hidden=!n;$('none').hidden=n>0};
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cat(b.dataset.k)});
 cat('kovbasa');
 draw();
