@@ -27,7 +27,7 @@ dialog{border:0;border-radius:20px;padding:18px;width:min(440px,calc(100% - 24px
 dialog h2{margin:0 0 12px;font-size:20px}label{display:block;margin-bottom:12px;font-weight:600}label small{display:block;font-weight:400;color:var(--mut)}
 label input,label select{display:block;width:100%;min-height:48px;margin-top:4px;border:1px solid #b79f95;border-radius:12px;padding:0 12px;background:#fff;font-weight:400}
 #er{color:#a3120c;margin:0 0 8px}#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#241512;color:#fff;border-radius:12px;padding:12px 18px;z-index:9;max-width:90vw}
-.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:24px;height:24px;min-height:0;margin:0;flex:none}#fw{margin:0 0 12px;font-size:15px}
+#fw{margin:0 0 12px;font-size:15px}
 :focus-visible{outline:3px solid #e8a400;outline-offset:2px}button:disabled{opacity:.55}
 </style></head><body>
 <header><div class="top"><h1>Замовлення</h1><button id="re">Оновити</button></div><div id="sum"></div><div id="tabs"></div></header>
@@ -36,7 +36,7 @@ label input,label select{display:block;width:100%;min-height:48px;margin-top:4px
 <label>Статус<select id="fs"></select></label>
 <label>Фактична сума, грн<input id="fx" inputmode="decimal" autocomplete="off"><small id="fh"></small></label>
 <label>Примітка<input id="fn" maxlength="500" autocomplete="off"></label>
-<label class="ck" id="ft"><input type="checkbox" id="fc"><span>Надіслати покупцю в Telegram</span></label><p class="m" id="fw"></p>
+<p class="m" id="fw"></p>
 <p id="er" role="alert" hidden></p><div class="a"><button type="button" id="no">Закрити</button><button class="go" id="ok">Зберегти</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -67,14 +67,14 @@ function draw(){const n=L.filter(o=>si(o)===0).length,now=new Date(),m=L.filter(
  const v=L.filter(o=>TABS[tab][1](si(o)));$('list').replaceChildren(...v.map(card));$('msg').hidden=!!v.length;$('msg').textContent=L.length?'Тут поки порожньо.':'Замовлень ще немає.'}
 function fail(e){const t=ERR[e]||'Немає зв\'язку з таблицею. Натисніть «Оновити».';if(L)toast(t);else{$('msg').hidden=false;$('msg').textContent=t}}
 async function load(quiet){if(busy)return;busy=true;$('re').disabled=!quiet;try{const r=await api({app:'list'});if(r.ok){L=r.list;draw()}else if(!quiet||!L)fail(r.e)}catch(e){if(!quiet||!L)fail()}busy=false;$('re').disabled=false}
-async function save(o,st,sum,note,b){if(busy){toast('Зачекайте секунду і натисніть ще раз.');return false}busy=true;b.disabled=true;let good=false,e;const tell=$('dl').open&&!$('ft').hidden&&$('fc').checked?'1':'';try{const r=await api({app:'save',row:o.row,no:o.no,st,sum,note,tell});good=r.ok;e=r.e||'x';if(good){L=r.list;draw();toast(r.sent?'Збережено. Покупцю надіслано підтвердження.':r.sent===false?'Збережено, але повідомлення покупцю не дійшло. Подзвоніть або напишіть йому.':'Збережено: '+st)}}catch(x){e='x'}busy=false;b.disabled=false;
+async function save(o,st,sum,note,b){if(busy){toast('Зачекайте секунду і натисніть ще раз.');return false}busy=true;b.disabled=true;let good=false,e;try{const r=await api({app:'save',row:o.row,no:o.no,st,sum,note});good=r.ok;e=r.e||'x';if(good){L=r.list;draw();toast(r.sent?'Збережено. Покупцю надіслано повідомлення.':r.sent===false?'Збережено, але повідомлення покупцю не дійшло. Подзвоніть або напишіть йому.':'Збережено: '+st)}}catch(x){e='x'}busy=false;b.disabled=false;
  if(!good){if(e==='moved')load(true);if($('dl').open){$('er').textContent=ERR[e]||'Не збереглося. Перевірте інтернет і спробуйте ще раз.';$('er').hidden=false}else toast(ERR[e]||'Не збереглося. Спробуйте ще раз.')}return good}
-function open_(o,s){cur=o;$('dt').textContent='Замовлення № '+o.no;$('fs').replaceChildren(...ST.map(x=>el('option','',x)));$('fs').value=ST[s];$('fx').value=String(o.sum).replace('.',',');$('fh').textContent='Орієнтовно '+price(o)+'. Якщо залишити порожнім, будинку зарахується '+gr(o.lo)+'.';$('fn').value=o.note;$('er').hidden=true;$('fc').checked=true;tellUi();$('dl').showModal()}
-function tellUi(){const y=$('fs').value===ST[1];$('ft').hidden=!(y&&cur.tg);$('fw').hidden=!y||cur.tg;$('fw').textContent='Покупець не підключив бота, тому автоматично йому не напишемо.'+(tel(cur)?' Після збереження натисніть «Написати» в замовленні.':'')}
+function open_(o,s){cur=o;$('dt').textContent='Замовлення № '+o.no;$('fs').replaceChildren(...ST.map(x=>el('option','',x)));$('fs').value=ST[s];$('fx').value=String(o.sum).replace('.',',');$('fh').textContent='Орієнтовно '+price(o)+'. Якщо залишити порожнім, будинку зарахується '+gr(o.lo)+'.';$('fn').value=o.note;$('er').hidden=true;tellUi();$('dl').showModal()}
+function tellUi(){$('fw').hidden=$('fs').value===cur.st&&cur.st!==ST[1];$('fw').textContent=cur.tg?'✈️ Покупець отримає повідомлення в Telegram.':'Покупець не підключив бота, тому автоматично йому не напишемо.'+(tel(cur)?' Після збереження натисніть «Написати» в замовленні.':'')}
 $('fs').onchange=tellUi;
 // Номер у міжнародному вигляді для чату t.me/+380…
 function tel(o){const d=String(o.phone).replace(/\D/g,'');return d.length===10&&d[0]==='0'?'38'+d:d.length===12&&d.startsWith('380')?d:''}
-function draft(o){return si(o)===0||si(o)===4?'Вітаємо! Це «М\'ясна та сирна лавка», щодо вашого замовлення № '+o.no+'.':'Вітаємо! Ваше замовлення № '+o.no+' підтверджено.\n\n'+o.items+'\n\n'+(num(o.sum)?'До сплати: '+gr(o.sum):'Орієнтовна сума: '+price(o))+'\n\n«М\'ясна та сирна лавка»'}
+function draft(o){return si(o)===0?'Вітаємо! Це «М\'ясна та сирна лавка», щодо вашого замовлення № '+o.no+'.':'Вітаємо! Ваше замовлення № '+o.no+' '+['','підтверджено','відправлено','виконано','скасовано'][si(o)]+'.'+(si(o)>2?'':'\n\n'+o.items+'\n\n'+(num(o.sum)?'До сплати: '+gr(o.sum):'Орієнтовна сума: '+price(o)))+'\n\n«М\'ясна та сирна лавка»'}
 $('no').onclick=()=>$('dl').close();$('re').onclick=()=>load();
 $('fm').onsubmit=async e=>{e.preventDefault();if(await save(cur,$('fs').value,$('fx').value,$('fn').value,$('ok')))$('dl').close()};
 if(init){try{T.ready();T.expand();T.setHeaderColor('#7f1d1a');T.setBackgroundColor('#f6ece7')}catch(e){}load();setInterval(()=>{if(!document.hidden&&!$('dl').open)load(true)},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dl').open)load(true)})}
