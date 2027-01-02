@@ -287,14 +287,14 @@ if(TG)setTimeout(()=>loadM().then(()=>bindH('')).then(j=>{if(j.e==='login')retur
 const saveA=()=>{try{localStorage.setItem(AK,JSON.stringify({h:house<0?'':hk(house),a:AF.map(f=>$(f).value)}))}catch{}};
 const hk=i=>MD.b[i][0]+'|'+MD.b[i][1]+'|'+MD.b[i][4][1],hn=i=>Karta.name(MD,i);
 const setH=i=>{house=i;$('hl').value=i<0?'':String(i);$('mb').classList.toggle('set',i>=0);$('mb').textContent=i<0?'🏘️ Обрати свій будинок на 3D-карті':'✓ '+hn(i)+' (змінити)';$('loc').textContent=i<0?'📍 Обрати свій будинок':'📍 '+hn(i)+' · змінити';if($('msg').className==='bad')say('');saveA();bshow()};
-let mdP=null;const loadM=()=>mdP||(mdP=(async()=>{const[m]=await Promise.all([fetch('map.json?7').then(r=>{if(!r.ok)throw 0;return r.json()}),js('karta.js?33')]);MD=m;kset();
+let mdP=null;const loadM=()=>mdP||(mdP=(async()=>{const[m]=await Promise.all([fetch('map.json?7').then(r=>{if(!r.ok)throw 0;return r.json()}),js('karta.js?34')]);MD=m;kset();
   m.s.forEach((t,k)=>{const g=document.createElement('optgroup');g.label=t;m.b.map((b,i)=>[b,i]).filter(([b])=>b[0]===k&&!b[3]).sort((a,b)=>a[0][1].localeCompare(b[0][1],'uk',{numeric:true})).forEach(([b,i])=>g.append(new Option(hn(i),i)));$('hl').append(g)});
   try{const s=JSON.parse(localStorage.getItem(AK)||'{}');AF.forEach((f,i)=>{if(!$(f).value)$(f).value=s.a?.[i]||''});const i=m.b.findIndex((b,j)=>!b[3]&&hk(j)===s.h);if(i>=0)setH(i)}catch{}})().catch(e=>{mdP=null;throw e}));
 document.querySelectorAll('[data-cart]').forEach(b=>b.addEventListener('click',()=>loadM().catch(()=>{})));
 $('hl').addEventListener('change',()=>{const i=$('hl').value===''?-1:+$('hl').value;if(i<0||!TG)return setH(i);auth(i,(j=i)=>setH(j))});AF.forEach(f=>$(f).addEventListener('input',()=>{if(MD)saveA()}));
 const load3=async()=>{await loadM();if(!window.THREE)await js('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu')};
 // Вхід на сайт через карту
-const gate=on=>{$('gate').hidden=!on;document.body.classList.toggle('gated',on)};
+const gate=on=>{$('gate').hidden=!on;document.documentElement.style.overscrollBehavior=on?'none':'';document.body.classList.toggle('gated',on)};
 const enter=i=>{if(i>=0)setH(i);gate(false);scrollTo(0,0)};
 const gList=t=>{$('gt').textContent=t;if(MD&&$('gl').options.length<2){$('gl').innerHTML=$('hl').innerHTML;$('gl').options[0].textContent='Оберіть будинок';$('gl').value=''}$('gl').parentElement.hidden=$('gi').hidden=!MD;$('gf').hidden=false};
 const gMap=()=>{gameSet();Karta.open(MD,house,enter,()=>setTimeout(gMap,0),true)};
