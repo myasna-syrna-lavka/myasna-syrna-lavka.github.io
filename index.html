@@ -152,18 +152,33 @@ const P=[
 // Вага однієї штуки: [середня, ± відхилення], кг
 const W={stril:[.8,.1],salami:[.4,.05],balyk:[.9,.2],bochok:[.3,.05],shponder:[.7,.1],bk1:[1,.1],bk2:[2,.2],ga1:[1,.1],kl1:[1,.1],kl2:[2,.2],mo1:[1,.1],mo2:[2,.2]};
 for(const p of P)if(W[p.id]){const[a,d]=W[p.id];p.kg=[+(a-d).toFixed(3),+(a+d).toFixed(3)];p.w=p.w.split(' ')[0]+' '+String(a).replace('.',',')+' кг ± '+Math.round(d*1000)+' г'}
+// Товари, які власник додав із застосунку: приходять від бота разом із рейтингом
+const esc=t=>String(t).replace(/[<>"&]/g,''),kgt=(a,b,u)=>{const f=x=>u?String(x/1000).replace('.',','):x;return (a===b?f(a):f(a)+'–'+f(b))+(u?' кг':' г')};
+const good=g=>{const kg=g.per==='кг';return{id:g.id,k:g.k==='syr'?'syr':undefined,n:esc(g.n),d:esc(g.d),w:(kg?'Вага 1 шт: ':'')+kgt(g.a,g.b,kg),pr:g.p,per:g.per,kg:kg?[g.a/1000,g.b/1000]:null,g:(g.a+g.b)/2,u:'шт',bg:g.k==='syr'?'#fdeab5':'#f3dccb',x:g.v}};
+const GS='ms-goods';let gl='';try{gl=localStorage.getItem(GS)||''}catch{}if(gl)try{P.unshift(...JSON.parse(gl).map(good).reverse())}catch{gl=''}
+const g100=p=>p.kg?p.pr/10:p.pr*100/(p.g||parseInt(p.w));
 const MIN=1000; // мінімальна сума замовлення, грн
 let busy=false,was=null;
 const HOOK='https://script.google.com/macros/s/AKfycbz4QuJAtWNDtlogHoQNbWdhePQAjfhCIkh1UgnLPdpkVxRSCgCYlFM58ko0XPgXL09O/exec';
 const $=i=>document.getElementById(i),K='smachna-kovbasa-1',F=['fn','ft','fa'];
-let c={};
-try{const s=JSON.parse(localStorage.getItem(K)||'{}');for(const p of P)if(Number.isInteger(s.c?.[p.id])&&s.c[p.id]>0)c[p.id]=Math.min(50,s.c[p.id]);F.forEach(f=>{$(f).value=s[f]||''})}catch{}
+let c={},late={};
+try{const s=JSON.parse(localStorage.getItem(K)||'{}');for(const p of P)if(Number.isInteger(s.c?.[p.id])&&s.c[p.id]>0)c[p.id]=Math.min(50,s.c[p.id]);for(const k in s.c||{})if(/^n\d+$/.test(k)&&!c[k]&&Number.isInteger(s.c[k])&&s.c[k]>0)late[k]=Math.min(50,s.c[k]);F.forEach(f=>{$(f).value=s[f]||''})}catch{}
 const n2=x=>x.toFixed(2).replace('.',','),r=(a,b)=>Math.round(a)===Math.round(b)?`${Math.round(a)}`:`${Math.round(a)}–${Math.round(b)}`;
 const vd=(a,b)=>`від ${Math.round(a)} до ${Math.round(b)} грн`;
-$('g').innerHTML=P.map(p=>`<article data-k="${p.k||'kovbasa'}"><img class="ph" src="${PH[p.id]}" alt="" width="640" height="400" loading="lazy" style="background:${p.bg}"><div class="t"><h3>${p.n}</h3><p class="m">${p.d}</p><p class="m">${p.w}</p><p class="m one">1 ${p.u}: ${p.kg?vd(p.pr*p.kg[0],p.pr*p.kg[1]):n2(p.pr)+" грн"}</p><p class="p">${n2(p.kg?p.pr/10:p.pr*100/parseInt(p.w))} <small>грн/100 г</small></p><p class="vg" id="v-${p.id}" hidden></p><p class="tot" id="t-${p.id}"></p><div class="b" id="b-${p.id}"></div></div></article>`).join('');
+const art=p=>`<article data-k="${p.k||'kovbasa'}" data-id="${p.id}"><img class="ph" ${p.x?'':`src="${PH[p.id]}"`} alt="" width="640" height="400" loading="lazy" style="background:${p.bg}"><div class="t"><h3>${p.n}</h3><p class="m">${p.d}</p><p class="m">${p.w}</p><p class="m one">1 ${p.u}: ${p.kg?vd(p.pr*p.kg[0],p.pr*p.kg[1]):n2(p.pr)+" грн"}</p><p class="p">${n2(g100(p))} <small>грн/100 г</small></p><p class="vg" id="v-${p.id}" hidden></p><p class="tot" id="t-${p.id}"></p><div class="b" id="b-${p.id}"></div></div></article>`;
+$('g').innerHTML=P.map(art).join('');
+// Фото товару: один раз беремо в бота, далі тримаємо в кеші браузера
+const foto=async p=>{const im=()=>document.querySelector('[data-id="'+p.id+'"] .ph'),u=HOOK+'?img='+p.id+'&v='+p.x;try{let t='',k=null;try{k=await caches.open('ms-foto');const h=await k.match(u);if(h)t=await h.text()}catch{}
+  if(!t){t=await(await fetch(u)).text();if(!/^[A-Za-z0-9+\/]+=*$/.test(t))return;if(k)try{for(const q of await k.keys())if(q.url.includes('img='+p.id+'&'))await k.delete(q);await k.put(u,new Response(t))}catch{}}
+  const e=im();if(e)e.src='data:image/jpeg;base64,'+t}catch{}};
+P.filter(p=>p.x).forEach(foto);
+// Оновлюємо список, коли бот надіслав свіжий: нові товари стоять першими у своїй категорії
+const syncG=a=>{const t=JSON.stringify(a);if(t===gl)return;gl=t;try{localStorage.setItem(GS,t)}catch{}
+  const N=a.map(good).reverse(),was=P.filter(p=>p.x);for(let i=P.length-1;i>=0;i--)if(P[i].x)P.splice(i,1);was.forEach(p=>{document.querySelector('[data-id="'+p.id+'"]').remove();if(!N.some(x=>x.id===p.id)){delete c[p.id];delete late[p.id]}});
+  P.unshift(...N);$('g').insertAdjacentHTML('afterbegin',N.map(art).join(''));N.forEach(p=>{if(late[p.id]){c[p.id]=late[p.id];delete late[p.id]}foto(p)});for(const k in late)delete late[k];cat(document.body.classList.contains('syr')?'syr':'kovbasa');draw()};
 function draw(foc){
   let lo=0,hi=0,cnt=0;const it=P.filter(p=>c[p.id]),pc=bpct(house),k=1-pc/100; // k: знижка будинку
-  P.forEach(p=>{const v=$('v-'+p.id);v.hidden=!pc;if(pc)v.innerHTML='<i aria-hidden="true">🏆</i>Для вас '+n2((p.kg?p.pr/10:p.pr*100/parseInt(p.w))*k)+' грн'});
+  P.forEach(p=>{const v=$('v-'+p.id);v.hidden=!pc;if(pc)v.innerHTML='<i aria-hidden="true">🏆</i>Для вас '+n2(g100(p)*k)+' грн'});
   P.forEach(p=>{const q=c[p.id];$('t-'+p.id).textContent=q?`${q} ${p.u}: `+(p.kg?vd(p.pr*p.kg[0]*q*k,p.pr*p.kg[1]*q*k):n2(p.pr*q*k)+' грн'):''});
   P.forEach(p=>{$('b-'+p.id).innerHTML=c[p.id]?`<div class="s"><button data-d="-1" data-i="${p.id}" aria-label="Менше: ${p.n}">−</button><b>${c[p.id]} ${p.u}</b><button data-d="1" data-i="${p.id}" aria-label="Більше: ${p.n}">+</button></div>`:`<button data-d="1" data-i="${p.id}" aria-label="Замовити ${p.n}">Замовити</button>`});
   $('l').innerHTML=it.map(p=>{const[a,b]=(p.kg||[1,1]).map(w=>p.pr*w*c[p.id]);lo+=a;hi+=b;cnt+=c[p.id];return`<li><div><b>${p.n}</b><span>${p.kg?vd(a*k,b*k):n2(a*k)+' грн'}</span></div><div><div class="s"><button data-d="-1" data-i="${p.id}" aria-label="Менше: ${p.n}">−</button><b>${c[p.id]} ${p.u}</b><button data-d="1" data-i="${p.id}" aria-label="Більше: ${p.n}">+</button></div><button class="del" data-x="${p.id}" aria-label="Прибрати ${p.n}">Прибрати</button></div></li>`}).join('')||'<li>Кошик порожній. Натисніть «Замовити» біля товару.</li>';
@@ -175,7 +190,7 @@ function draw(foc){
   $('bar').hidden=!cnt;$('hc').textContent=cnt;$('o').classList.toggle('empty',!cnt);$('bt').textContent=`${cnt} шт: ${t}`;
   const left=Math.ceil(MIN-lo),ok=cnt>0&&left<=0;$('bar').classList.toggle('ok',ok);if(!busy){$('send').disabled=!ok;$('send').classList.toggle('lg',ok&&!TG);$('send').textContent=ok?(TG?'Замовити':'Увійти через Telegram, щоб замовити'):`Ще ${left} грн до замовлення`}
   $('min').textContent=!cnt?'':ok?'✓ Доставка доступна':`Доставка від ${MIN} грн. Додайте товарів ще на ${left} грн.`;$('min').className=ok?'ok':'';$('bm').textContent=ok?'✓ Можна оформити':`Ще ${left} грн до доставки від ${MIN} грн`;
-  try{localStorage.setItem(K,JSON.stringify({c,fn:$('fn').value,ft:$('ft').value,fa:$('fa').value}))}catch{}
+  try{localStorage.setItem(K,JSON.stringify({c:{...late,...c},fn:$('fn').value,ft:$('ft').value,fa:$('fa').value}))}catch{}
   if(foc)(document.querySelector(`#b-${foc[0]} [data-d="${foc[1]}"]`)||document.querySelector(`#b-${foc[0]} button`)).focus();
 }
 $('g').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=b.dataset.i,q=(c[i]||0)+Number(b.dataset.d);if(q<1)delete c[i];else c[i]=Math.min(50,q);draw([i,b.dataset.d])});
@@ -265,7 +280,7 @@ const gameSet=()=>{const d=new Date(),l=new Date(d.getFullYear(),d.getMonth()+1,
     return tb+(!BS?'<p>Завантажуємо результати…</p>':tab===2?awards(h):tab?race(h)+'<p><small>'+Karta.gameTop[0].toUpperCase()+Karta.gameTop.slice(1)+'. 10 грн виконаного замовлення = 1 бал.</small></p>':T.map((t,k)=>'<div class="tm'+(t.t===me?' me':'')+'"><span>'+(k||!t.sum?'':'👑 ')+t.n+'<small>'+t.got+' з '+t.all+' будинків</small></span><u><i style="width:'+(t.avg/max*100)+'%;background:'+C[t.t]+'"></i></u><b>'+f1(t.avg)+'</b></div>').join('')+
     '<p><small>'+Karta.gameTop[0].toUpperCase()+Karta.gameTop.slice(1)+'. Захоплено '+got+' з '+T.reduce((a,t)=>a+t.all,0)+' будинків. Бали в середньому на будинок, 10 грн = 1 бал.</small></p>')+(en&&i<0?'<p><b>👆 Торкніться свого будинку на карті, щоб увійти</b></p>':'')+(i>=0?'<p class="hi"><b>'+hn(i)+(i===h?' (ваш)':'')+':</b> '+(pts(i)?pl(pts(i),'бал','бали','балів'):'ще не захоплений')+', знижка '+bpct(i)+'%'+(i===h&&zadd?', кошик додасть +'+zadd:'')+'</p>':'')+(L.sum&&!Karta.tab?'<p>🏆 Минулого місяця перемогла команда «'+L.n+'»</p>':'')+(en?'<button type="button"'+(i<0?' disabled>Оберіть свій будинок':'>Увійти до магазину'):'<button type="button">🛒 До покупок')+'</button>'}};
 $('zk').addEventListener('click',()=>load3().then(()=>{gameSet();Karta.open(MD,house,setH,null,true)}).catch(()=>{}));
-const loadB=()=>fetch(HOOK).then(r=>r.json()).then(j=>{if(j.ok){BS=j;bshow()}}).catch(()=>{});
+const loadB=()=>fetch(HOOK).then(r=>r.json()).then(j=>{if(j.ok){BS=j;if(Array.isArray(j.g))syncG(j.g);bshow()}}).catch(()=>{});
 // Нагороди: медаль за суму місяця (пороги знижки), звання місяця рахує скрипт
 const MED=[['🥉','Бронзовий','бронзи'],['🥈','Срібний','срібла'],['🥇','Золотий','золота'],['💎','Діамантовий','діаманта']],TT=[['syr','🧀','Найсирніший','найбільше замовили сиру'],['myaso','🥩',"М'ясне серце","найбільше замовили ковбас і м'яса"],['druh','🤝','Найдружніший','найбільше покупців'],['start','⚡','Найшвидший старт','хто перший набере 5 замовлень']];
 const med=i=>BS?BS.t.filter(t=>(bsum(i)[0]||0)>=t[0]).length:0,tit=i=>BS&&BS.w?TT.filter(t=>BS.w[t[0]]===hn(i)):[],lab=i=>(med(i)?MED[med(i)-1][0]+' ':'')+MD.b[i][1]+(tit(i).length?' '+tit(i).map(t=>t[1]).join(''):'');
