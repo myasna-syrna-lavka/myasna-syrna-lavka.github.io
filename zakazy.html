@@ -48,13 +48,14 @@ const WEB='https://script.google.com/macros/s/AKfycbz4QuJAtWNDtlogHoQNbWdhePQAjf
 const $=i=>document.getElementById(i),T=window.Telegram&&Telegram.WebApp,init=T&&T.initData||'';
 const ST=['Нове','На підтвердженні','Відправлено','Виконано','Скасовано','Змінено','Збірка'],NEXT=['Надіслати на підтвердження','На збірку','Виконано',,,'Надіслати на підтвердження','Виконано'],act=s=>s<3||s>4,MUTE=['Нове','Відправлено','Збірка'],NEED=['На підтвердженні','Змінено','Збірка'];
 const TABS=[['Активні',act],['Нові',s=>s===0],['Чекаємо',s=>s===1||s===5],['Збірка',s=>s===6],['Виконані',s=>s===3],['Скасовані',s=>s===4],['Усі',()=>true]];
+const V='12';
 let L=null,tab=0,cur=null,busy=false;
 const num=v=>Number(String(v).replace(/\s/g,'').replace(',','.'))||0,gr=n=>num(n).toLocaleString('uk-UA',{maximumFractionDigits:2})+' грн';
 const si=o=>Math.max(0,ST.indexOf(o.st));
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const toast=x=>{$('toast').textContent=x;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,2600)};
-const ERR={auth:'Не вдалося підтвердити ваш вхід. Закрийте застосунок і відкрийте його знову з чату з ботом.',moved:'Таблиця змінилася. Список оновлено, спробуйте ще раз.',bad:'Перевірте суму: потрібне число, наприклад 1250.',sum:'Впишіть фактичну суму. Без неї підтвердження не надсилаємо.',items:'Має залишитися хоча б один товар. Якщо немає нічого, поставте «Скасовано».'};
-async function api(p){const r=await fetch(WEB,{method:'POST',body:new URLSearchParams({...p,init})});return r.json()}
+const ERR={old:'Застосунок оновився. Закрийте його і відкрийте знову.',auth:'Не вдалося підтвердити ваш вхід. Закрийте застосунок і відкрийте його знову з чату з ботом.',moved:'Таблиця змінилася. Список оновлено, спробуйте ще раз.',bad:'Перевірте суму: потрібне число, наприклад 1250.',sum:'Впишіть фактичну суму. Без неї підтвердження не надсилаємо.',items:'Має залишитися хоча б один товар. Якщо немає нічого, поставте «Скасовано».'};
+async function api(p){const r=await fetch(WEB,{method:'POST',body:new URLSearchParams({...p,init})}),j=await r.json();if(j.v&&j.v!==V&&!location.search.includes('v='+j.v)&&!$('dl').open)location.replace(location.pathname+'?v='+j.v+location.hash);return j}
 function price(o){const d=num(o.disc),k=1-d/100;return 'від '+gr(Math.round(num(o.lo)*k))+' до '+gr(Math.round(num(o.hi)*k))+(d?' (зі знижкою '+d+'%)':'')}
 // Будинок: кнопка, що відкриває його на 3D-карті всередині застосунку
 function addr(o){let a=String(o.addr||'');if(o.house)a=a.replace(/\s*Карта: https?:\/\/\S+/,'').replace('Святопетрівське, '+o.house,'').replace(/^[\s.,]+/,'');return a.trim()}
