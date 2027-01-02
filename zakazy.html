@@ -12,12 +12,12 @@ header{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:
 #sw,#re{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px;min-height:44px;padding:0 14px}
 #sum{max-width:720px;margin:4px auto 10px;font-size:15px}
 #tabs{display:flex;gap:6px;overflow-x:auto;max-width:720px;margin:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
-#tabs button{flex:none;border:0;border-radius:99px;min-height:40px;padding:0 14px;background:rgba(255,255,255,.16);color:#fff}#tabs [aria-pressed=true]{background:#fff;color:var(--red);font-weight:600}
+#tabs button{flex:none;border:0;border-radius:99px;min-height:40px;padding:0 14px;background:rgba(255,255,255,.16);color:#fff}#tabs [aria-pressed=true]{background:#fff;color:var(--red);font-weight:600}#tabs{padding:4px;gap:5px}#tabs button{padding:0 10px}#tabs .t1,#tabs .t1[aria-pressed]{background:#a9e5b0;color:#173d1e}#tabs .t2,#tabs .t2[aria-pressed]{background:#ffe066;color:#3d3000}#tabs .t3,#tabs .t3[aria-pressed]{background:#2e7d3c;color:#fff}#tabs .t1[aria-pressed=true],#tabs .t2[aria-pressed=true],#tabs .t3[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
 main{max-width:720px;margin:auto;padding:12px}
 .c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .h{display:flex;justify-content:space-between;align-items:start;gap:10px}.h b{font-size:18px}.h small{display:block;color:var(--mut);font-size:14px}
 .st{flex:none;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
-.s0{background:#ffe599}.s1{background:#cfe2f3}.s2{background:#d9d2e9}.s3{background:#d9ead3}.s4{background:#e6e6e6}.s5{background:#fce5cd}.s6{background:#d0e0e3}
+.s0{background:#a9e5b0}.s1{background:#ffe066}.s3{background:#cfe2f3}.s4{background:#e6e6e6}.s5{background:#fcd5b0}.s6{background:#2e7d3c;color:#fff}
 .q{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.q span{flex:1;min-width:0}.q b{min-width:58px;text-align:center}.q b.z{color:#a3120c}.q button{width:44px;height:44px;flex:none;border:1px solid #b79f95;border-radius:12px;background:#fff;font-size:22px}#fq{margin-bottom:14px}#fq>p{margin:0;font-weight:600}
 .it{white-space:pre-line;margin:10px 0;padding:10px 12px;background:#fbf5f2;border-radius:12px}
 .pr{font-weight:800;font-size:18px}.c p{margin:4px 0;overflow-wrap:anywhere}.m{color:var(--mut)}
@@ -46,9 +46,9 @@ label input,label select{display:block;width:100%;min-height:48px;margin-top:4px
 <script>
 const WEB='https://script.google.com/macros/s/AKfycbz4QuJAtWNDtlogHoQNbWdhePQAjfhCIkh1UgnLPdpkVxRSCgCYlFM58ko0XPgXL09O/exec';
 const $=i=>document.getElementById(i),T=window.Telegram&&Telegram.WebApp,init=T&&T.initData||'';
-const ST=['Нове','На підтвердженні','Відправлено','Виконано','Скасовано','Змінено','Збірка'],NEXT=['Надіслати на підтвердження','На збірку','Виконано',,,'Надіслати на підтвердження','Виконано'],act=s=>s<3||s>4,MUTE=['Нове','Відправлено','Збірка'],NEED=['На підтвердженні','Змінено','Збірка'];
+const ST=['Нове','На підтвердженні',null,'Виконано','Скасовано','Змінено','Збірка'],NEXT=['Надіслати на підтвердження','На збірку',,,,'Надіслати на підтвердження','Виконано'],act=s=>s<3||s>4,MUTE=['Нове','Збірка'],NEED=['На підтвердженні','Змінено','Збірка'];
 const TABS=[['Активні',act],['Нові',s=>s===0],['Чекаємо',s=>s===1||s===5],['Збірка',s=>s===6],['Виконані',s=>s===3],['Скасовані',s=>s===4],['Усі',()=>true]];
-const V='12';
+const V='13';
 let L=null,tab=0,cur=null,busy=false;
 const num=v=>Number(String(v).replace(/\s/g,'').replace(',','.'))||0,gr=n=>num(n).toLocaleString('uk-UA',{maximumFractionDigits:2})+' грн';
 const si=o=>Math.max(0,ST.indexOf(o.st));
@@ -83,7 +83,7 @@ function card(o){const s=si(o),c=el('article','c'),h=el('div','h'),l=el('div');l
  c.append(a);return c}
 function draw(){const n=L.filter(o=>si(o)===0).length,now=new Date(),m=L.filter(o=>{const d=new Date(o.d);return si(o)===3&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}).reduce((a,o)=>a+(num(o.sum)||num(o.lo)),0);
  $('sum').textContent='Нових: '+n+' · Виконано за місяць: '+gr(m);
- $('tabs').replaceChildren(...TABS.map((t,i)=>{const b=el('button','',t[0]+' '+L.filter(o=>t[1](si(o))).length);b.setAttribute('aria-pressed',i===tab);b.onclick=()=>{tab=i;draw()};return b}));
+ $('tabs').replaceChildren(...TABS.map((t,i)=>{const b=el('button','t'+i,t[0]+' '+L.filter(o=>t[1](si(o))).length);b.setAttribute('aria-pressed',i===tab);b.onclick=()=>{tab=i;draw()};return b}));
  const v=L.filter(o=>TABS[tab][1](si(o)));$('list').replaceChildren(...v.map(card));$('msg').hidden=!!v.length;$('msg').textContent=L.length?'Тут поки порожньо.':'Замовлень ще немає.'}
 // Клієнти за будинками
 let C=null,view=0;
@@ -102,7 +102,7 @@ async function save(o,st,sum,note,b){if(busy){toast('Зачекайте секу
 let Q=null;
 // Кількість товарів, коли чогось не вистачає
 function qty(){const v=$('fs').value===ST[5]&&!!Q,f=$('fq');f.hidden=!v;if(!v)return;f.replaceChildren(el('p','','Скільки є насправді'),...Q.map(x=>{const d=el('div','q'),b=el('b',x.n?'':'z',x.n?x.n+' '+x.u:'немає'),go=(t,k,l)=>{const e=el('button','',t);e.type='button';e.setAttribute('aria-label',l+': '+x.t);e.disabled=x.n+k<0||x.n+k>50;e.onclick=()=>{x.n+=k;if($('fx').value===String(cur.sum).replace('.',','))$('fx').value='';tellUi();$('fh').textContent='Кількість змінилася. Впишіть нову точну суму, без неї покупцю не надішлемо.'};return e};d.append(el('span','',x.t),go('−',-1,'Менше'),b,go('+',1,'Більше'));return d}))}
-function open_(o,s){cur=o;Q=String(o.items).split('\n').map(x=>x.match(/^(.+): (\d+) (.+)$/));Q=Q.every(Boolean)?Q.map(x=>({t:x[1],n:+x[2],u:x[3]})):null;$('dt').textContent='Замовлення № '+o.no;$('fs').replaceChildren(...[0,1,5,6,2,3,4].map(i=>ST[i]).map(x=>el('option','',x)));$('fs').value=ST[s];$('fx').value=String(o.sum).replace('.',',');$('fn').value=o.note;$('er').hidden=true;tellUi();$('dl').showModal()}
+function open_(o,s){cur=o;Q=String(o.items).split('\n').map(x=>x.match(/^(.+): (\d+) (.+)$/));Q=Q.every(Boolean)?Q.map(x=>({t:x[1],n:+x[2],u:x[3]})):null;$('dt').textContent='Замовлення № '+o.no;$('fs').replaceChildren(...[0,1,5,6,3,4].map(i=>ST[i]).map(x=>el('option','',x)));$('fs').value=ST[s];$('fx').value=String(o.sum).replace('.',',');$('fn').value=o.note;$('er').hidden=true;tellUi();$('dl').showModal()}
 function sumUi(){$('ok').disabled=busy||NEED.includes($('fs').value)&&!(num($('fx').value)>0)}
 function tellUi(){qty();const v=$('fs').value;$('fh').textContent='Орієнтовно '+price(cur)+'. '+(NEED.includes(v)?'Обов\'язково впишіть точну суму: без неї зберегти не можна.':'Якщо залишити порожнім, будинку зарахується '+gr(cur.lo)+'.');sumUi();$('fw').textContent=MUTE.includes(v)?'Про цей статус покупцю не пишемо.'+(v===ST[6]?' Якщо змінили суму, оберіть «На підтвердженні», щоб він її підтвердив.':''):cur.tg?(v===ST[5]?'✈️ Покупець отримає повідомлення з кнопками «Погоджуюсь» і «Скасувати замовлення». Якщо погодиться, замовлення саме перейде в «Збірка».':v===ST[1]?'✈️ Покупець отримає суму з кнопками «Підтверджую суму» і «Скасувати замовлення». Якщо підтвердить, замовлення саме перейде в «Збірка», і бот вам напише.':v===ST[3]?'✈️ Покупець отримає подяку, свій внесок у лігу і знижку будинку.':'✈️ Покупець отримає повідомлення в Telegram.'):'Покупець не підключив бота, тому автоматично йому не напишемо.'+(tel(cur)?' Після збереження натисніть «Написати» в замовленні.':'')}
 $('fs').onchange=tellUi;$('fx').oninput=sumUi;
